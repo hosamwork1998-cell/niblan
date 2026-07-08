@@ -1,0 +1,13 @@
+{
+  "name": "niblan-monorepo",
+  "version": "1.0.0",
+  "scripts": {
+    "start:backend": "cd apps/backend && go run cmd/api/main.go",
+    "start:ai": "cd apps/ai-service && uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload",
+    "start:frontend": "cd apps/frontend && npm run dev",
+    "dev": "npx concurrently \"npm run start:backend\" \"npm run start:ai\" \"npm run start:frontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

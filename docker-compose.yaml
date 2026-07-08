@@ -1,0 +1,104 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: niblan-postgres
+    environment:
+      POSTGRES_USER: niblan
+      POSTGRES_PASSWORD: niblan_pass
+      POSTGRES_DB: niblan
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U niblan -d niblan"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: niblan-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    container_name: niblan-backend
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: niblan
+      DB_PASSWORD: niblan_pass
+      DB_NAME: niblan
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      AI_SERVICE_URL: http://ai-service:8000
+      PORT: 8080
+      JWT_SECRET: devsecret
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ai-service:
+    build:
+      context: ./apps/ai-service
+      dockerfile: Dockerfile
+    container_name: niblan-ai
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: 8000
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./apps/frontend
+      dockerfile: Dockerfile
+    container_name: niblan-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      BACKEND_URL: http://backend:8080
+      AI_SERVICE_URL: http://ai-service:8000
+    depends_on:
+      - backend
+      - ai-service
+
+  creator-studio:
+    build:
+      context: ./apps/creator-studio
+      dockerfile: Dockerfile
+    container_name: niblan-creator-studio
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BACKEND_URL: http://backend:8080
+      VITE_API_AI_URL: http://ai-service:8000
+    depends_on:
+      - backend
+      - ai-service
+
+volumes:
+  postgres_data:

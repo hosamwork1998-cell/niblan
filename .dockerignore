@@ -1,0 +1,16 @@
+# تجاهل فولدرات الاعتمادات تماماً بره وجوه
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+
+# تجاهل فولدرات الـ Build القديمة
+**/dist
+**/.next
+**/build
+**/out
+
+# تجاهل ملفات النظام واللوجز
+.git
+.github
+**/*.log
