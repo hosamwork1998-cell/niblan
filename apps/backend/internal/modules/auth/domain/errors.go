@@ -1,6 +1,11 @@
 package domain
 
-// errors.go generated to replace placeholder content and provide a minimal module stub.
-// This file is intentionally simple to preserve package structure and compile cleanly.
+import "errors"
 
-type ErrorsStub struct{}
+var (
+	ErrAccountNotFound    = errors.New("account not found")
+	ErrEmailAlreadyExists = errors.New("email already registered")
+	ErrInvalidCredentials = errors.New("invalid email or password")
+	ErrAccountNotUsable   = errors.New("account is suspended, banned or deactivated")
+	ErrInvalidResetToken  = errors.New("invalid or expired reset token")
+)

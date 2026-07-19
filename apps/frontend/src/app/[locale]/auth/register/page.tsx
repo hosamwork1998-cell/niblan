@@ -1,10 +1,46 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
+import { useRouter, useParams } from 'next/navigation';
+import RegisterForm from '../../../../components/auth/RegisterForm';
+import { register } from '../../../../services/auth.service';
 
 export default function Page() {
+  const router = useRouter();
+  const params = useParams() as { locale?: string } | undefined;
+  const locale = params?.locale ?? 'en';
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = async (data: { username: string; name: string; email: string; password: string; agreeTerms: boolean }) => {
+    setAuthError(null);
+    setIsLoading(true);
+
+    try {
+      const result = await register({
+        username: data.username,
+        displayName: data.name,
+        email: data.email,
+        password: data.password,
+        agreeTerms: data.agreeTerms,
+      });
+      localStorage.setItem('niblan_token', result.token);
+      router.push(`/${locale}/dashboard`);
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'حدث خطأ أثناء إنشاء الحساب');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 p-8">
-      <h1 className="text-4xl font-bold">NIBLAN Frontend</h1>
-      <p className="mt-4 text-lg">Placeholder page for the rebuilt Next.js app structure.</p>
+    <main className="min-h-screen bg-slate-50 text-slate-900 p-8 flex items-center justify-center">
+      <RegisterForm
+        onSubmit={handleSubmit}
+        onLogin={() => router.push(`/${locale}/auth/login`)}
+        isLoading={isLoading}
+        errorMessage={authError}
+      />
     </main>
   );
 }

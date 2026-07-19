@@ -1,6 +1,10 @@
 package dto
 
-// response.go generated to replace placeholder content and provide a minimal module stub.
-// This file is intentionally simple to preserve package structure and compile cleanly.
+type AuthResponse struct {
+	AccountID string `json:"id"`
+	Token     string `json:"token"`
+}
 
-type ResponseStub struct{}
+type ErrorResponse struct {
+	Error string `json:"error"`
+}

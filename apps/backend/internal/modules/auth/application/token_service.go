@@ -1,6 +1,22 @@
 package application
 
-// token_service.go generated to replace placeholder content and provide a minimal module stub.
-// This file is intentionally simple to preserve package structure and compile cleanly.
+import (
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+)
 
-type TokenServiceStub struct{}
+// generateRandomToken returns a URL-safe random token to hand to the user
+// (e.g. in a password reset email/response).
+func generateRandomToken() string {
+	b := make([]byte, 32)
+	_, _ = rand.Read(b)
+	return hex.EncodeToString(b)
+}
+
+// hashToken is what we actually store in auth.password_reset_tokens —
+// never the raw token, so a DB leak doesn't hand out usable reset tokens.
+func hashToken(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])
+}

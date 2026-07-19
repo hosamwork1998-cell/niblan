@@ -1,6 +1,10 @@
 package domain
 
-// errors.go generated to replace placeholder content and provide a minimal module stub.
-// This file is intentionally simple to preserve package structure and compile cleanly.
+import "errors"
 
-type ErrorsStub struct{}
+var (
+	ErrProfileNotFound     = errors.New("profile not found")
+	ErrUsernameTaken       = errors.New("username already taken")
+	ErrUnsupportedFileType = errors.New("unsupported file type")
+	ErrFileTooLarge        = errors.New("file too large")
+)

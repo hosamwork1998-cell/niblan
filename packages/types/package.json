@@ -1,0 +1,15 @@
+{
+  "name": "@niblan/types",
+  "version": "1.0.0",
+  "description": "NIBLAN Shared TypeScript Types",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

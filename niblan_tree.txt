@@ -2367,6 +2367,21 @@
 │   │   │   │   │       ├── campaign_worker.go
 │   │   │   │   │       ├── season_item_index_worker.go
 │   │   │   │   │       └── worker.go
+│   │   │   │   ├── creator_achievements
+│   │   │   │   │   ├── application
+│   │   │   │   │   │   ├── commands.go
+│   │   │   │   │   │   └── service.go
+│   │   │   │   │   ├── consumers
+│   │   │   │   │   │   └── content_published_consumer.go
+│   │   │   │   │   ├── domain
+│   │   │   │   │   │   ├── creator_level.go
+│   │   │   │   │   │   ├── errors.go
+│   │   │   │   │   │   └── events.go
+│   │   │   │   │   ├── infrastructure
+│   │   │   │   │   │   └── repository
+│   │   │   │   │   └── interfaces
+│   │   │   │   │       └── handler
+│   │   │   │   │           └── creator_achievements_handler.go
 │   │   │   │   ├── creator_analytics
 │   │   │   │   │   ├── application
 │   │   │   │   │   │   ├── aggregation_service.go
@@ -2776,33 +2791,32 @@
 │   │   │   │   │   │   └── routes.go
 │   │   │   │   │   └── workers
 │   │   │   │   │       └── worker.go
-│   │   │   │   ├── drafts
+│   │   │   │   ├── ei
 │   │   │   │   │   ├── application
 │   │   │   │   │   │   ├── commands.go
 │   │   │   │   │   │   ├── queries.go
+│   │   │   │   │   │   ├── repositories.go
 │   │   │   │   │   │   └── service.go
 │   │   │   │   │   ├── consumers
-│   │   │   │   │   │   └── event_consumer.go
+│   │   │   │   │   │   └── reading_events_consumer.go
 │   │   │   │   │   ├── domain
+│   │   │   │   │   │   ├── educational_kpi.go
+│   │   │   │   │   │   ├── educational_metric.go
 │   │   │   │   │   │   ├── errors.go
 │   │   │   │   │   │   ├── events.go
-│   │   │   │   │   │   └── model.go
+│   │   │   │   │   │   └── value_objects.go
 │   │   │   │   │   ├── infrastructure
 │   │   │   │   │   │   ├── cache
-│   │   │   │   │   │   │   └── cache.go
 │   │   │   │   │   │   └── repository
-│   │   │   │   │   │       └── repository.go
 │   │   │   │   │   ├── interfaces
 │   │   │   │   │   │   ├── dto
-│   │   │   │   │   │   │   ├── request.go
-│   │   │   │   │   │   │   └── response.go
+│   │   │   │   │   │   │   └── dashboard_response.go
 │   │   │   │   │   │   ├── handler
-│   │   │   │   │   │   │   └── handler.go
-│   │   │   │   │   │   ├── validators
-│   │   │   │   │   │   │   └── validator.go
+│   │   │   │   │   │   │   ├── dashboard_handler.go
+│   │   │   │   │   │   │   └── insight_handler.go
 │   │   │   │   │   │   └── routes.go
 │   │   │   │   │   └── workers
-│   │   │   │   │       └── worker.go
+│   │   │   │   │       └── metric_calculation_worker.go
 │   │   │   │   ├── forest
 │   │   │   │   │   ├── application
 │   │   │   │   │   │   ├── analytics_service.go
@@ -3098,33 +3112,6 @@
 │   │   │   │   │       ├── moderation_worker.go
 │   │   │   │   │       ├── transcoding_worker.go
 │   │   │   │   │       ├── video_processor_worker.go
-│   │   │   │   │       └── worker.go
-│   │   │   │   ├── moderation
-│   │   │   │   │   ├── application
-│   │   │   │   │   │   ├── commands.go
-│   │   │   │   │   │   ├── queries.go
-│   │   │   │   │   │   └── service.go
-│   │   │   │   │   ├── consumers
-│   │   │   │   │   │   └── event_consumer.go
-│   │   │   │   │   ├── domain
-│   │   │   │   │   │   ├── errors.go
-│   │   │   │   │   │   ├── events.go
-│   │   │   │   │   │   └── model.go
-│   │   │   │   │   ├── infrastructure
-│   │   │   │   │   │   ├── cache
-│   │   │   │   │   │   │   └── cache.go
-│   │   │   │   │   │   └── repository
-│   │   │   │   │   │       └── repository.go
-│   │   │   │   │   ├── interfaces
-│   │   │   │   │   │   ├── dto
-│   │   │   │   │   │   │   ├── request.go
-│   │   │   │   │   │   │   └── response.go
-│   │   │   │   │   │   ├── handler
-│   │   │   │   │   │   │   └── handler.go
-│   │   │   │   │   │   ├── validators
-│   │   │   │   │   │   │   └── validator.go
-│   │   │   │   │   │   └── routes.go
-│   │   │   │   │   └── workers
 │   │   │   │   │       └── worker.go
 │   │   │   │   ├── moderator
 │   │   │   │   │   ├── application
@@ -3714,11 +3701,6 @@
 │   │   │   │   │   │   └── routes.go
 │   │   │   │   │   └── workers
 │   │   │   │   │       └── worker.go
-│   │   │   │   ├── recommendations
-│   │   │   │   │   ├── application
-│   │   │   │   │   ├── infrastructure
-│   │   │   │   │   ├── interfaces
-│   │   │   │   │   └── workers
 │   │   │   │   ├── reporting
 │   │   │   │   │   ├── application
 │   │   │   │   │   ├── infrastructure
@@ -4774,6 +4756,8 @@
 │   │   │       │   ├── request_id.go
 │   │   │       │   ├── service.go
 │   │   │       │   └── timeout.go
+│   │   │       ├── notification
+│   │   │       │   └── realtime_notifier.go
 │   │   │       ├── pagination
 │   │   │       │   ├── cursor.go
 │   │   │       │   ├── offset.go
@@ -4903,8 +4887,11 @@
 │   │   │       │   ├── rules.go
 │   │   │       │   ├── service.go
 │   │   │       │   └── validator.go
-│   │   │       └── versioning
-│   │   │           └── version.go
+│   │   │       ├── versioning
+│   │   │       │   └── version.go
+│   │   │       └── websocket
+│   │   │           ├── connection.go
+│   │   │           └── hub.go
 │   │   ├── migrations
 │   │   │   ├── achievements
 │   │   │   │   └── .gitkeep
@@ -4925,8 +4912,6 @@
 │   │   │   ├── forest
 │   │   │   │   └── .gitkeep
 │   │   │   ├── leaderboards
-│   │   │   │   └── .gitkeep
-│   │   │   ├── moderation
 │   │   │   │   └── .gitkeep
 │   │   │   ├── notifications
 │   │   │   │   └── .gitkeep
@@ -4966,8 +4951,17 @@
 │   ├── creator-studio
 │   │   ├── src
 │   │   │   ├── components
+│   │   │   │   ├── Sidebar.tsx
 │   │   │   │   └── StudioNav.tsx
 │   │   │   ├── pages
+│   │   │   │   ├── analytics
+│   │   │   │   │   └── index.tsx
+│   │   │   │   ├── content
+│   │   │   │   │   └── index.tsx
+│   │   │   │   ├── dashboard
+│   │   │   │   │   └── index.tsx
+│   │   │   │   ├── settings
+│   │   │   │   │   └── index.tsx
 │   │   │   │   └── StudioHomePage.tsx
 │   │   │   ├── App.tsx
 │   │   │   ├── index.css
@@ -4995,8 +4989,7 @@
 │       │   │   │   └── upload
 │       │   │   ├── [locale]
 │       │   │   ├── globals.css
-│       │   │   ├── layout.tsx
-│       │   │   └── page.tsx
+│       │   │   └── layout.tsx
 │       │   ├── components
 │       │   │   ├── admin
 │       │   │   │   ├── Analytics
@@ -5021,10 +5014,11 @@
 │       │   │   │   ├── SystemSettings
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── SystemSettings.tsx
-│       │   │   │   └── UserManagement
-│       │   │   │       ├── index.ts
-│       │   │   │       ├── UserManagement.tsx
-│       │   │   │       └── UserRow.tsx
+│       │   │   │   ├── UserManagement
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   ├── UserManagement.tsx
+│       │   │   │   │   └── UserRow.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── ai
 │       │   │   │   ├── ChatInterface
 │       │   │   │   │   ├── ChatInput.tsx
@@ -5049,9 +5043,10 @@
 │       │   │   │   ├── SourceAttribution
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── SourceAttribution.tsx
-│       │   │   │   └── SummaryPanel
-│       │   │   │       ├── index.ts
-│       │   │   │       └── SummaryPanel.tsx
+│       │   │   │   ├── SummaryPanel
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   └── SummaryPanel.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── articles
 │       │   │   │   ├── ArticleCard
 │       │   │   │   │   ├── ArticleCard.tsx
@@ -5069,9 +5064,10 @@
 │       │   │   │   │   ├── CommentItem.tsx
 │       │   │   │   │   ├── CommentThread.tsx
 │       │   │   │   │   └── index.ts
-│       │   │   │   └── TagBrowser
-│       │   │   │       ├── index.ts
-│       │   │   │       └── TagBrowser.tsx
+│       │   │   │   ├── TagBrowser
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   └── TagBrowser.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── auth
 │       │   │   │   ├── AuthGuard
 │       │   │   │   │   ├── AuthGuard.tsx
@@ -5085,15 +5081,19 @@
 │       │   │   │   ├── OAuthButton
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── OAuthButton.tsx
+│       │   │   │   ├── OAuthCallback
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   └── OAuthCallback.tsx
 │       │   │   │   ├── RegisterForm
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── RegisterForm.tsx
 │       │   │   │   ├── ResetPassword
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── ResetPassword.tsx
-│       │   │   │   └── VerifyEmail
-│       │   │   │       ├── index.ts
-│       │   │   │       └── VerifyEmail.tsx
+│       │   │   │   ├── VerifyEmail
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   └── VerifyEmail.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── books
 │       │   │   │   ├── AnnotationToolbar
 │       │   │   │   │   ├── AnnotationToolbar.tsx
@@ -5127,9 +5127,10 @@
 │       │   │   │   ├── ReadingSession
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── ReadingSession.tsx
-│       │   │   │   └── ReviewForm
-│       │   │   │       ├── index.ts
-│       │   │   │       └── ReviewForm.tsx
+│       │   │   │   ├── ReviewForm
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   └── ReviewForm.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── community
 │       │   │   │   ├── CommunityCreations
 │       │   │   │   │   ├── CommunityCreations.tsx
@@ -5154,10 +5155,17 @@
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   ├── RecommendationItem.tsx
 │       │   │   │   │   └── Recommendations.tsx
-│       │   │   │   └── Trending
-│       │   │   │       ├── index.ts
-│       │   │   │       ├── TrendingItem.tsx
-│       │   │   │       └── TrendingList.tsx
+│       │   │   │   ├── Trending
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   ├── TrendingItem.tsx
+│       │   │   │   │   └── TrendingList.tsx
+│       │   │   │   └── index.ts
+│       │   │   ├── dashboard
+│       │   │   │   ├── Dashboard.tsx
+│       │   │   │   └── index.ts
+│       │   │   ├── discover
+│       │   │   │   ├── Discover.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── forest
 │       │   │   │   ├── AchievementBadge
 │       │   │   │   │   ├── AchievementBadge.tsx
@@ -5176,9 +5184,19 @@
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   ├── Leaderboard.tsx
 │       │   │   │   │   └── LeaderboardEntry.tsx
-│       │   │   │   └── ScoreSummary
-│       │   │   │       ├── index.ts
-│       │   │   │       └── ScoreSummary.tsx
+│       │   │   │   ├── ScoreSummary
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   └── ScoreSummary.tsx
+│       │   │   │   └── index.ts
+│       │   │   ├── Header
+│       │   │   │   ├── Header.tsx
+│       │   │   │   └── index.ts
+│       │   │   ├── HomeFeatures
+│       │   │   │   ├── HomeFeatures.tsx
+│       │   │   │   └── index.ts
+│       │   │   ├── HomeHero
+│       │   │   │   ├── HomeHero.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── layout
 │       │   │   │   ├── AppShell
 │       │   │   │   │   ├── AppShell.tsx
@@ -5196,10 +5214,14 @@
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   ├── MobileNav.tsx
 │       │   │   │   │   └── Navigation.tsx
-│       │   │   │   └── Sidebar
-│       │   │   │       ├── index.ts
-│       │   │   │       ├── Sidebar.tsx
-│       │   │   │       └── SidebarNav.tsx
+│       │   │   │   ├── Sidebar
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   ├── Sidebar.tsx
+│       │   │   │   │   └── SidebarNav.tsx
+│       │   │   │   └── index.ts
+│       │   │   ├── leaderboards
+│       │   │   │   ├── index.ts
+│       │   │   │   └── Leaderboards.tsx
 │       │   │   ├── notifications
 │       │   │   │   ├── Digest
 │       │   │   │   │   ├── Digest.tsx
@@ -5211,9 +5233,10 @@
 │       │   │   │   ├── NotificationSettings
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── NotificationSettings.tsx
-│       │   │   │   └── Toast
-│       │   │   │       ├── index.ts
-│       │   │   │       └── Toast.tsx
+│       │   │   │   ├── Toast
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   └── Toast.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── playback
 │       │   │   │   ├── Player
 │       │   │   │   │   ├── index.ts
@@ -5225,12 +5248,13 @@
 │       │   │   │   │   ├── PlayerQueue.tsx
 │       │   │   │   │   ├── PlayerSleep.tsx
 │       │   │   │   │   └── PlayerSpeed.tsx
-│       │   │   │   └── Sync
-│       │   │   │       ├── index.ts
-│       │   │   │       ├── SyncPage.tsx
-│       │   │   │       ├── SyncParagraph.tsx
-│       │   │   │       ├── SyncPlayer.tsx
-│       │   │   │       └── SyncSentence.tsx
+│       │   │   │   ├── Sync
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   ├── SyncPage.tsx
+│       │   │   │   │   ├── SyncParagraph.tsx
+│       │   │   │   │   ├── SyncPlayer.tsx
+│       │   │   │   │   └── SyncSentence.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── podcasts
 │       │   │   │   ├── BookmarkButton
 │       │   │   │   │   ├── BookmarkButton.tsx
@@ -5258,10 +5282,11 @@
 │       │   │   │   ├── SpeedControl
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── SpeedControl.tsx
-│       │   │   │   └── TranscriptViewer
-│       │   │   │       ├── index.ts
-│       │   │   │       ├── TranscriptSegment.tsx
-│       │   │   │       └── TranscriptViewer.tsx
+│       │   │   │   ├── TranscriptViewer
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   ├── TranscriptSegment.tsx
+│       │   │   │   │   └── TranscriptViewer.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── posts
 │       │   │   │   ├── CommentList
 │       │   │   │   │   ├── CommentList.tsx
@@ -5275,9 +5300,10 @@
 │       │   │   │   ├── PostList
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── PostList.tsx
-│       │   │   │   └── VisibilityControl
-│       │   │   │       ├── index.ts
-│       │   │   │       └── VisibilityControl.tsx
+│       │   │   │   ├── VisibilityControl
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   └── VisibilityControl.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── profile
 │       │   │   │   ├── ContributionStats
 │       │   │   │   │   ├── ContributionStats.tsx
@@ -5291,10 +5317,11 @@
 │       │   │   │   ├── ProfileHeader
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── ProfileHeader.tsx
-│       │   │   │   └── Timeline
-│       │   │   │       ├── index.ts
-│       │   │   │       ├── Timeline.tsx
-│       │   │   │       └── TimelineEvent.tsx
+│       │   │   │   ├── Timeline
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   ├── Timeline.tsx
+│       │   │   │   │   └── TimelineEvent.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── reading-rooms
 │       │   │   │   ├── Announcement
 │       │   │   │   │   ├── Announcement.tsx
@@ -5323,9 +5350,10 @@
 │       │   │   │   ├── SessionScheduler
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── SessionScheduler.tsx
-│       │   │   │   └── VoiceControls
-│       │   │   │       ├── index.ts
-│       │   │   │       └── VoiceControls.tsx
+│       │   │   │   ├── VoiceControls
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   └── VoiceControls.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── search
 │       │   │   │   ├── Autocomplete
 │       │   │   │   │   ├── Autocomplete.tsx
@@ -5345,10 +5373,14 @@
 │       │   │   │   ├── SearchFilters
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── SearchFilters.tsx
-│       │   │   │   └── SearchResults
-│       │   │   │       ├── index.ts
-│       │   │   │       ├── ResultItem.tsx
-│       │   │   │       └── SearchResults.tsx
+│       │   │   │   ├── SearchResults
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   ├── ResultItem.tsx
+│       │   │   │   │   └── SearchResults.tsx
+│       │   │   │   └── index.ts
+│       │   │   ├── seasonal
+│       │   │   │   ├── index.ts
+│       │   │   │   └── Seasonal.tsx
 │       │   │   ├── seasons
 │       │   │   │   ├── ContinuityDisplay
 │       │   │   │   │   ├── ContinuityDisplay.tsx
@@ -5381,9 +5413,10 @@
 │       │   │   │   ├── SecuritySettings
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── SecuritySettings.tsx
-│       │   │   │   └── SubscriptionSettings
-│       │   │   │       ├── index.ts
-│       │   │   │       └── SubscriptionSettings.tsx
+│       │   │   │   ├── SubscriptionSettings
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   └── SubscriptionSettings.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── text-edit
 │       │   │   │   ├── EditPlayer
 │       │   │   │   │   ├── EditPlayer.tsx
@@ -5400,13 +5433,14 @@
 │       │   │   │   │   ├── EditPlayerTypography.tsx
 │       │   │   │   │   ├── EditPlayerVisual.tsx
 │       │   │   │   │   └── index.ts
-│       │   │   │   └── TextEdit
-│       │   │   │       ├── index.ts
-│       │   │   │       ├── TextEditAnalytics.tsx
-│       │   │   │       ├── TextEditComments.tsx
-│       │   │   │       ├── TextEditDetail.tsx
-│       │   │   │       ├── TextEditMetadata.tsx
-│       │   │   │       └── TextEditVersion.tsx
+│       │   │   │   ├── TextEdit
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   ├── TextEditAnalytics.tsx
+│       │   │   │   │   ├── TextEditComments.tsx
+│       │   │   │   │   ├── TextEditDetail.tsx
+│       │   │   │   │   ├── TextEditMetadata.tsx
+│       │   │   │   │   └── TextEditVersion.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── tournaments
 │       │   │   │   ├── AppealForm
 │       │   │   │   │   ├── AppealForm.tsx
@@ -5427,9 +5461,10 @@
 │       │   │   │   ├── SpectatorView
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── SpectatorView.tsx
-│       │   │   │   └── TitleDisplay
-│       │   │   │       ├── index.ts
-│       │   │   │       └── TitleDisplay.tsx
+│       │   │   │   ├── TitleDisplay
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   └── TitleDisplay.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── voice
 │       │   │   │   ├── VoicePlayer
 │       │   │   │   │   ├── index.ts
@@ -5450,11 +5485,12 @@
 │       │   │   │   │   ├── VoiceReadingDetail.tsx
 │       │   │   │   │   ├── VoiceReadingHistory.tsx
 │       │   │   │   │   └── VoiceReadingMetadata.tsx
-│       │   │   │   └── VoiceSync
-│       │   │   │       ├── index.ts
-│       │   │   │       ├── VoiceSyncPage.tsx
-│       │   │   │       ├── VoiceSyncParagraph.tsx
-│       │   │   │       └── VoiceSyncSentence.tsx
+│       │   │   │   ├── VoiceSync
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   ├── VoiceSyncPage.tsx
+│       │   │   │   │   ├── VoiceSyncParagraph.tsx
+│       │   │   │   │   └── VoiceSyncSentence.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── creator
 │       │   │   ├── index.ts
 │       │   │   ├── shared
@@ -5619,6 +5655,7 @@
 │       │   │   ├── globals.css
 │       │   │   ├── tailwind.css
 │       │   │   └── theme.css
+│       │   ├── middleware.ts
 │       │   └── types
 │       ├── tests
 │       │   ├── e2e
@@ -5630,6 +5667,7 @@
 │       │   └── unit
 │       ├── .dockerignore
 │       ├── .env.example
+│       ├── .env.local
 │       ├── .eslintrc.js
 │       ├── .prettierrc
 │       ├── Dockerfile
@@ -5641,6 +5679,7 @@
 │       ├── postcss.config.js
 │       ├── tailwind.config.js
 │       ├── tsconfig.json
+│       ├── tsconfig.tsbuildinfo
 │       └── yarn.lock
 ├── configs
 │   ├── advertisement
@@ -5729,9 +5768,20 @@
 │   ├── 24-Content Creation Architecture.md
 │   ├── 25-Content Creation Source Tree.md
 │   └── database-structure.md
-├── dodatabase
-│   ├── NIBLAN_Database_Schema.sql
-│   └── Run-NiblanSchema.ps1
+├── doit
+│   ├── audit_files.py
+│   ├── audit_niblan.py
+│   ├── COMPARISON_REPORT.md
+│   ├── extra_files.txt
+│   ├── EXTRA_in_actual_tree.txt
+│   ├── frontend_paths.txt
+│   ├── frontend_tree_paths.txt
+│   ├── missing_files.txt
+│   ├── MISSING_from_actual_tree.txt
+│   ├── NIBLAN-Complete-Annotated-Tree_3.md
+│   ├── niblan_tree.txt
+│   ├── package-lock.json
+│   └── parse_trees.py
 ├── infrastructure
 │   ├── kubernetes
 │   │   ├── base
@@ -5949,6 +5999,24 @@
 │               ├── outputs.tf
 │               └── variables.tf
 ├── init-scripts
+├── packages
+│   ├── config
+│   │   ├── eslint
+│   │   │   └── .eslintrc.js
+│   │   └── typescript
+│   │       └── base.tsconfig.json
+│   ├── types
+│   │   ├── src
+│   │   │   └── index.ts
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   └── ui
+│       ├── src
+│       │   ├── components
+│       │   ├── hooks
+│       │   └── index.ts
+│       ├── package.json
+│       └── tsconfig.json
 ├── postgres_data
 ├── scripts
 │   ├── generate-project-structure.sh
@@ -6092,26 +6160,20 @@
 ├── .gitignore
 ├── .golangci.yaml
 ├── .prettierrc
-├── audit_files.py
-├── audit_niblan.py
 ├── COMPLETE-PROJECT-STRUCTURE.md
 ├── COMPLETION-SUMMARY.txt
 ├── Create-NIBLAN-Database.ps1
 ├── docker-compose.yaml
-├── extra_files.txt
 ├── FILESTRUCTURE-VERIFICATION-REPORT.md
-├── frontend_paths.txt
-├── frontend_tree_paths.txt
 ├── IMPLEMENTATION-CHECKLIST.md
+├── IMPLEMENTATION-COMPLETION-REPORT.md
 ├── IMPLEMENTATION-GUIDE.md
 ├── INDEX.md
 ├── Makefile
 ├── MASTER-SUMMARY.md
-├── missing_files.txt
 ├── niblan_tree.txt
 ├── package-lock.json
 ├── package.json
-├── parse_trees.py
 ├── PHASE1-COMPLETION-REPORT.md
 ├── QUICK-START.md
 ├── README-STRUCTURE.md

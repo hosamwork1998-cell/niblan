@@ -3,23 +3,19 @@ package main
 import (
 	"context"
 	"database/sql"
-	"errors"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
-	"strings"
 	"time"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
-	jwt "github.com/golang-jwt/jwt/v5"
-	pq "github.com/lib/pq"
+	_ "github.com/lib/pq"
 	"github.com/redis/go-redis/v9"
-	"golang.org/x/crypto/bcrypt"
 
-	application "github.com/niblan/niblan/internal/modules/auth/application"
-	handler "github.com/niblan/niblan/internal/modules/auth/interfaces/handler"
+	authmodule "github.com/niblan/niblan/internal/modules/auth"
+	usersmodule "github.com/niblan/niblan/internal/modules/users"
 )
 
 var (
@@ -28,7 +24,7 @@ var (
 )
 
 func main() {
-	// Database connection
+	// ---- Database connection ----
 	dbHost := getEnv("DB_HOST", "localhost")
 	dbPort := getEnv("DB_PORT", "5432")
 	dbUser := getEnv("DB_USER", "niblan")
@@ -51,13 +47,12 @@ func main() {
 		log.Println("✅ Database connected successfully")
 	}
 
-	if err := ensureUserTableSchema(); err != nil {
-		log.Fatalf("Failed to migrate users table: %v", err)
-	}
+	// NOTE: schema is owned by Create-NIBLAN-Database.ps1 / the SQL
+	// migration files — this app no longer creates or alters tables on
+	// startup. The old ensureUserTableSchema()/public.users table is gone;
+	// auth.accounts and users.profiles are the real schema now.
 
-	application.SetDB(db)
-
-	// Redis connection
+	// ---- Redis connection ----
 	redisHost := getEnv("REDIS_HOST", "localhost")
 	redisPort := getEnv("REDIS_PORT", "6379")
 	rdb = redis.NewClient(&redis.Options{
@@ -72,169 +67,44 @@ func main() {
 		log.Println("✅ Redis connected successfully")
 	}
 
-	// Router
+	// ---- Wire modules ----
+	// users depends on nothing from auth, so build it first. auth needs
+	// users' ProfileCreator to create a users.profiles row on registration.
+	cdnBaseURL := getEnv("FILES_CDN_BASE_URL", "http://localhost:"+getEnv("PORT", "8080")+"/files")
+	uploadsDir := getEnv("UPLOADS_DIR", "./uploads")
+	usersMod := usersmodule.New(db, cdnBaseURL, uploadsDir)
+
+	jwtSecret := getEnv("JWT_SECRET", "devsecret")
+	if jwtSecret == "devsecret" {
+		log.Println("⚠️  JWT_SECRET is not set — using an insecure default. Set it before deploying.")
+	}
+	authMod := authmodule.New(db, jwtSecret, usersMod.ProfileCreator)
+
+	// ---- Router ----
 	r := gin.Default()
 
-	// CORS
 	config := cors.DefaultConfig()
 	config.AllowAllOrigins = true
 	config.AllowHeaders = []string{"*"}
 	r.Use(cors.New(config))
 
-	// Routes
+	// Serves uploaded avatars (and any other future local uploads) at
+	// /files/<bucket>/<object_key> — matches the URLs users' repository
+	// builds from shared.files rows. Swap for a real CDN/S3 later; the
+	// URL shape (cdnBaseURL + "/" + bucket + "/" + objectKey) stays the
+	// same either way.
+	r.Static("/files", uploadsDir)
+
 	r.GET("/health", healthHandler)
 	r.GET("/api/v1/status", statusHandler)
 
-	// Auth routes
-	// NOTE: handler package located at internal/modules/auth/interfaces/handler
-	r.POST("/api/v1/auth/login", func(c *gin.Context) {
-		// lazy import to avoid unused import at top-level
-		handler.Login(c)
-	})
+	// Auth module owns /api/v1/auth/* (register, login, reset/request, reset/confirm)
+	authMod.MountRoutes(r)
 
-	// Register route: create user and return JWT
-	r.POST("/api/v1/auth/register", func(c *gin.Context) {
-		type req struct {
-			Name     string `json:"name"`
-			Email    string `json:"email"`
-			Password string `json:"password"`
-		}
-		var rreq req
-		if err := c.BindJSON(&rreq); err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid payload"})
-			return
-		}
+	// Users module owns /api/v1/users/me, protected by auth's middleware
+	usersMod.MountRoutes(r, authMod.AuthMiddleware)
 
-		if rreq.Email == "" || rreq.Password == "" {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "email and password required"})
-			return
-		}
-
-		// Ensure users table schema exists
-		if err := ensureUserTableSchema(); err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to prepare users table"})
-			return
-		}
-
-		// Hash password
-		hash, err := bcrypt.GenerateFromPassword([]byte(rreq.Password), bcrypt.DefaultCost)
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to hash password"})
-			return
-		}
-
-		var id int64
-		row := db.QueryRow("INSERT INTO users (name, email, password) VALUES ($1,$2,$3) RETURNING id", rreq.Name, rreq.Email, string(hash))
-		if err := row.Scan(&id); err != nil {
-			// detect unique violation
-			if pqErr, ok := err.(*pq.Error); ok {
-				if pqErr.Code.Name() == "unique_violation" {
-					c.JSON(http.StatusConflict, gin.H{"error": "email already registered"})
-					return
-				}
-			}
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create user"})
-			return
-		}
-
-		// sign JWT
-		secret := getEnv("JWT_SECRET", "devsecret")
-		claims := jwt.MapClaims{
-			"sub":   id,
-			"email": rreq.Email,
-			"exp":   time.Now().Add(24 * time.Hour).Unix(),
-		}
-		token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-		signed, err := token.SignedString([]byte(secret))
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to sign token"})
-			return
-		}
-
-		c.JSON(http.StatusCreated, gin.H{"id": id, "token": signed})
-	})
-
-	// Get current user from JWT
-	r.GET("/api/v1/users/me", func(c *gin.Context) {
-		auth := c.GetHeader("Authorization")
-		if auth == "" || !strings.HasPrefix(auth, "Bearer ") {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "missing token"})
-			return
-		}
-		tokStr := strings.TrimPrefix(auth, "Bearer ")
-
-		token, err := jwt.Parse(tokStr, func(t *jwt.Token) (interface{}, error) {
-			if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
-				return nil, errors.New("invalid signing method")
-			}
-			return []byte(getEnv("JWT_SECRET", "devsecret")), nil
-		})
-		if err != nil || !token.Valid {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid token"})
-			return
-		}
-		claims, ok := token.Claims.(jwt.MapClaims)
-		if !ok {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid token claims"})
-			return
-		}
-		sub, ok := claims["sub"].(float64)
-		if !ok {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid subject"})
-			return
-		}
-		id := int64(sub)
-
-		var uid int64
-		var name, email, bio, avatarURL string
-		var createdAt, lastLogin, lastActive sql.NullTime
-		var loginCount int
-
-		if _, err := db.Exec("UPDATE users SET last_active = now() WHERE id = $1", id); err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update user activity"})
-			return
-		}
-
-		row := db.QueryRow("SELECT id, name, email, bio, avatar_url, created_at, last_login, last_active, COALESCE(login_count,0) FROM users WHERE id = $1", id)
-		if err := row.Scan(&uid, &name, &email, &bio, &avatarURL, &createdAt, &lastLogin, &lastActive, &loginCount); err != nil {
-			log.Printf("users/me: row scan error for id=%d: %v", id, err)
-			c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
-			return
-		}
-
-		// convert sql.NullTime to nil or time.Time for JSON
-		var createdAtVal interface{}
-		var lastLoginVal interface{}
-		var lastActiveVal interface{}
-		if createdAt.Valid {
-			createdAtVal = createdAt.Time
-		} else {
-			createdAtVal = nil
-		}
-		if lastLogin.Valid {
-			lastLoginVal = lastLogin.Time
-		} else {
-			lastLoginVal = nil
-		}
-		if lastActive.Valid {
-			lastActiveVal = lastActive.Time
-		} else {
-			lastActiveVal = nil
-		}
-
-		c.JSON(http.StatusOK, gin.H{
-			"id":          uid,
-			"name":        name,
-			"email":       email,
-			"bio":         bio,
-			"avatar_url":  avatarURL,
-			"created_at":  createdAtVal,
-			"last_login":  lastLoginVal,
-			"last_active": lastActiveVal,
-			"login_count": loginCount,
-		})
-	})
-
+	// ---- Placeholder content routes (still mock data — separate task) ----
 	r.GET("/api/v1/users", usersHandler)
 	r.GET("/api/v1/books", booksHandler)
 	r.GET("/api/v1/articles", articlesHandler)
@@ -257,47 +127,6 @@ func healthHandler(c *gin.Context) {
 	})
 }
 
-func ensureUserTableSchema() error {
-	_, err := db.Exec(`CREATE TABLE IF NOT EXISTS users (
-		id SERIAL PRIMARY KEY,
-		name TEXT,
-		email TEXT UNIQUE,
-		password TEXT,
-		bio TEXT,
-		avatar_url TEXT,
-		last_login TIMESTAMPTZ,
-		last_active TIMESTAMPTZ,
-		login_count INT DEFAULT 0,
-		created_at TIMESTAMPTZ DEFAULT now()
-	)`)
-	if err != nil {
-		return err
-	}
-
-	_, err = db.Exec(`ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT`)
-	if err != nil {
-		return err
-	}
-	_, err = db.Exec(`ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT`)
-	if err != nil {
-		return err
-	}
-	_, err = db.Exec(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login TIMESTAMPTZ`)
-	if err != nil {
-		return err
-	}
-	_, err = db.Exec(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_active TIMESTAMPTZ`)
-	if err != nil {
-		return err
-	}
-	_, err = db.Exec(`ALTER TABLE users ADD COLUMN IF NOT EXISTS login_count INT DEFAULT 0`)
-	if err != nil {
-		return err
-	}
-
-	return nil
-}
-
 func statusHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"service":  "NIBLAN Backend",
@@ -308,6 +137,8 @@ func statusHandler(c *gin.Context) {
 		"redis":    rdb != nil,
 	})
 }
+
+// ---- Everything below is still mock data — unrelated to auth/users, left as-is ----
 
 func usersHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{

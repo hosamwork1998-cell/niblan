@@ -1,6 +1,19 @@
 package interfaces
 
-// routes.go generated to replace placeholder content and provide a minimal module stub.
-// This file is intentionally simple to preserve package structure and compile cleanly.
+import (
+	"github.com/gin-gonic/gin"
 
-type RoutesStub struct{}
+	"github.com/niblan/niblan/internal/modules/users/interfaces/handler"
+)
+
+// RegisterRoutes wires the users module's endpoints onto r. authMiddleware
+// is auth's Module.AuthMiddleware — passed in rather than imported so this
+// module doesn't need to know anything about JWTs.
+func RegisterRoutes(r gin.IRouter, authMiddleware gin.HandlerFunc, profileHandler *handler.ProfileHandler) {
+	group := r.Group("/api/v1/users")
+	group.Use(authMiddleware)
+	{
+		group.GET("/me", profileHandler.Me)
+		group.POST("/me/avatar", profileHandler.UploadAvatar)
+	}
+}

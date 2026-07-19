@@ -1,6 +1,15 @@
 package application
 
-// commands.go generated to replace placeholder content and provide a minimal module stub.
-// This file is intentionally simple to preserve package structure and compile cleanly.
+// RegisterCommand carries everything needed to create both the
+// auth.accounts row and the users.profiles row for a new user.
+type RegisterCommand struct {
+	Username    string
+	DisplayName string
+	Email       string
+	Password    string
+}
 
-type CommandsStub struct{}
+type LoginCommand struct {
+	Email    string
+	Password string
+}
