@@ -24,6 +24,7 @@ type Profile struct {
 	AvatarFileID    *string
 	AvatarURL       *string
 	CoverFileID     *string
+	CoverURL        *string
 	CountryCode     *string
 	Locale          string
 	Timezone        string
@@ -35,4 +36,20 @@ type Profile struct {
 
 	Email       *string
 	LastLoginAt *time.Time
+}
+
+// ProfileUpdate carries a partial update for PATCH /users/me. A nil field
+// means "leave unchanged" — this is why every field is a pointer, even
+// ones that are non-optional on Profile itself. To clear Bio, send an
+// empty string (a non-nil pointer to ""), not nil.
+type ProfileUpdate struct {
+	Username        *string
+	DisplayName     *string
+	Bio             *string
+	CountryCode     *string
+	Locale          *string
+	Timezone        *string
+	Gender          *Gender
+	BirthDate       *time.Time
+	IsProfilePublic *bool
 }

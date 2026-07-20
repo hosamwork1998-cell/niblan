@@ -15,33 +15,33 @@ import (
 // depend on application.FileStorage.
 type LocalStorage struct {
 	rootDir string
-	bucket  string
 }
 
 // NewLocalStorage builds a LocalStorage. rootDir is where files get
-// written on disk (e.g. "./uploads", from UPLOADS_DIR env). bucket is
-// just a subfolder name, kept for symmetry with shared.files.bucket —
-// when you migrate to S3 later, bucket becomes a real S3 bucket name.
-func NewLocalStorage(rootDir, bucket string) *LocalStorage {
-	return &LocalStorage{rootDir: rootDir, bucket: bucket}
+// written on disk (e.g. "./uploads", from UPLOADS_DIR env).
+func NewLocalStorage(rootDir string) *LocalStorage {
+	return &LocalStorage{rootDir: rootDir}
 }
 
 // Save writes data to rootDir/bucket/<random-name>.<ext> and returns
-// everything needed to insert a shared.files row.
-func (s *LocalStorage) Save(data []byte, ext string) (bucket, objectKey string, sizeBytes int64, checksumSHA256 string, err error) {
-	dir := filepath.Join(s.rootDir, s.bucket)
+// everything needed to insert a shared.files row. bucket is just a
+// subfolder name (e.g. "avatars", "covers") — kept for symmetry with
+// shared.files.bucket; when you migrate to S3 later, bucket becomes a
+// real S3 bucket (or prefix).
+func (s *LocalStorage) Save(bucket string, data []byte, ext string) (objectKey string, sizeBytes int64, checksumSHA256 string, err error) {
+	dir := filepath.Join(s.rootDir, bucket)
 	if err = os.MkdirAll(dir, 0o755); err != nil {
-		return "", "", 0, "", err
+		return "", 0, "", err
 	}
 
 	name := randomFilename() + ext
 	fullPath := filepath.Join(dir, name)
 	if err = os.WriteFile(fullPath, data, 0o644); err != nil {
-		return "", "", 0, "", err
+		return "", 0, "", err
 	}
 
 	sum := sha256.Sum256(data)
-	return s.bucket, name, int64(len(data)), hex.EncodeToString(sum[:]), nil
+	return name, int64(len(data)), hex.EncodeToString(sum[:]), nil
 }
 
 func randomFilename() string {

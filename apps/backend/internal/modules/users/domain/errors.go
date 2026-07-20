@@ -7,4 +7,5 @@ var (
 	ErrUsernameTaken       = errors.New("username already taken")
 	ErrUnsupportedFileType = errors.New("unsupported file type")
 	ErrFileTooLarge        = errors.New("file too large")
+	ErrInvalidCountryCode  = errors.New("invalid country code")
 )

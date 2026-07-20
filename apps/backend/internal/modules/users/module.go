@@ -36,7 +36,7 @@ func (m *Module) MountRoutes(r gin.IRouter, authMiddleware gin.HandlerFunc) {
 //     FileStorage implementation later without touching anything else here.
 func New(db *sql.DB, cdnBaseURL, uploadsRootDir string) *Module {
 	profileRepo := repository.NewPostgresProfileRepository(db, cdnBaseURL)
-	fileStorage := storage.NewLocalStorage(uploadsRootDir, "avatars")
+	fileStorage := storage.NewLocalStorage(uploadsRootDir)
 	service := application.NewService(profileRepo, fileStorage)
 	profileHandler := handler.NewProfileHandler(service)
 

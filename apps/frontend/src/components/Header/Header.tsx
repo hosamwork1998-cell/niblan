@@ -5,34 +5,155 @@ interface HeaderProps {
   locale: string;
 }
 
+// ⚠ English labels below are my own translation for the `en` locale — the
+// source design was Arabic-only, so there's no reference copy for these.
+const NAV_ITEMS = [
+  { ar: 'الرئيسية', en: 'Home', href: '', active: true },
+  { ar: 'المكتبة', en: 'Library', href: 'library' },
+  { ar: 'الغرف', en: 'Rooms', href: 'rooms' },
+  { ar: 'المقالات', en: 'Articles', href: 'articles' },
+  { ar: 'التسجيلات الصوتية', en: 'Audio', href: 'audio' },
+  { ar: 'الكتب التفاعلية', en: 'Interactive Books', href: 'interactive-books' },
+  { ar: 'المسابقات', en: 'Competitions', href: 'competitions' },
+  { ar: 'المجتمع', en: 'Community', href: 'community' },
+];
+
+function SearchIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M21 21l-4.3-4.3" />
+    </svg>
+  );
+}
+
+function PlusIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function MailIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 7l9 6 9-6" />
+    </svg>
+  );
+}
+
+function BellIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+      <path d="M13.7 21a2 2 0 01-3.4 0" />
+    </svg>
+  );
+}
+
+function ChevronIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
+function HomeIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 11l9-7 9 7" />
+      <path d="M5 10v10h14V10" />
+    </svg>
+  );
+}
+
 export default function Header({ locale }: HeaderProps) {
   const isArabic = locale === 'ar';
 
   return (
-    <nav className="border-b border-slate-700/50 backdrop-blur-sm sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-        <Link href={`/${locale}`} className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-rose-600 flex items-center justify-center">
-            <span className="text-white font-bold text-lg">N</span>
+    <header className="sticky top-0 z-50 bg-[#F8F3E7]/95 backdrop-blur-sm border-b border-[#E8DFCB]">
+      <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+        {/* Logo — renders at the visual "start" (right in RTL) */}
+        <Link href={`/${locale}`} className="flex items-center gap-2 shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#15130D] flex items-center justify-center text-[#D9B565] text-lg">
+            ⌂
           </div>
-          <span className="text-xl font-semibold text-white">NIBLAN</span>
+          <div className="leading-tight hidden sm:block">
+            <div className="font-bold text-base text-[#15130D] tracking-wide">NIBLAN</div>
+            <div className="text-[11px] text-[#8A8172]">{isArabic ? 'مدينتك للمعرفة' : 'Your city of knowledge'}</div>
+          </div>
         </Link>
 
-        <div className="flex gap-4">
+        {/* Center nav */}
+        <nav className="hidden xl:flex items-center gap-5 text-sm text-[#4A4436] whitespace-nowrap">
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.href}
+              href={`/${locale}${item.href ? `/${item.href}` : ''}`}
+              className={`flex items-center gap-1.5 pb-1 transition ${
+                item.active
+                  ? 'text-[#15130D] font-semibold border-b-2 border-[#C69A3E]'
+                  : 'hover:text-[#C69A3E]'
+              }`}
+            >
+              {item.active && <HomeIcon />}
+              {isArabic ? item.ar : item.en}
+            </Link>
+          ))}
+        </nav>
+
+        {/* Right-side actions */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="hidden md:flex items-center gap-2 bg-white border border-[#E8DFCB] rounded-full px-4 py-2 w-56 lg:w-72 text-[#8A8172]">
+            <SearchIcon />
+            <input
+              type="text"
+              placeholder={isArabic ? 'ابحث في الكتب، المقالات، التسجيلات، الغرف...' : 'Search books, articles, audio, rooms...'}
+              className="bg-transparent outline-none text-sm w-full placeholder:text-[#B3AB98] text-[#211B12]"
+            />
+          </div>
+
           <Link
-            href={`/${locale}/auth/login`}
-            className="px-4 py-2 text-slate-300 hover:text-white transition"
+            href={`/${locale}/create`}
+            className="hidden sm:flex items-center gap-1.5 bg-[#C69A3E] hover:bg-[#B78D34] text-[#15130D] font-semibold text-sm px-4 py-2 rounded-full transition"
           >
-            {isArabic ? 'دخول' : 'Login'}
+            <PlusIcon />
+            {isArabic ? 'إنشاء' : 'Create'}
           </Link>
-          <Link
-            href={`/${locale}/auth/register`}
-            className="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-lg transition"
+
+          <button
+            type="button"
+            aria-label={isArabic ? 'الرسائل' : 'Messages'}
+            className="w-9 h-9 flex items-center justify-center rounded-full text-[#4A4436] hover:bg-[#EFE8D8] transition"
           >
-            {isArabic ? 'إنشاء حساب' : 'Sign Up'}
-          </Link>
+            <MailIcon />
+          </button>
+
+          <button
+            type="button"
+            aria-label={isArabic ? 'الإشعارات' : 'Notifications'}
+            className="relative w-9 h-9 flex items-center justify-center rounded-full text-[#4A4436] hover:bg-[#EFE8D8] transition"
+          >
+            <BellIcon />
+            <span className="absolute -top-0.5 -right-0.5 bg-[#C0392B] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+              5
+            </span>
+          </button>
+
+          <button type="button" className="flex items-center gap-1 shrink-0">
+            {/* ⚠ placeholder avatar path — wire up to the real user avatar */}
+            <img
+              src="/images/avatar-placeholder.jpg"
+              alt=""
+              className="w-9 h-9 rounded-full object-cover border border-[#E8DFCB]"
+            />
+            <ChevronIcon />
+          </button>
         </div>
       </div>
-    </nav>
+    </header>
   );
 }

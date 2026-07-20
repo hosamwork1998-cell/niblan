@@ -1700,7 +1700,8 @@
 │   │   │   │   │   │   │   ├── session_cache.go
 │   │   │   │   │   │   │   └── token_cache.go
 │   │   │   │   │   │   ├── hasher
-│   │   │   │   │   │   │   └── argon2id.go
+│   │   │   │   │   │   │   ├── argon2id.go
+│   │   │   │   │   │   │   └── hasher.go
 │   │   │   │   │   │   ├── jwt
 │   │   │   │   │   │   │   ├── signer.go
 │   │   │   │   │   │   │   └── verifier.go
@@ -1744,12 +1745,14 @@
 │   │   │   │   │   │   │   ├── password_validator.go
 │   │   │   │   │   │   │   ├── register_validator.go
 │   │   │   │   │   │   │   └── validator.go
+│   │   │   │   │   │   ├── middleware.go
 │   │   │   │   │   │   └── routes.go
-│   │   │   │   │   └── workers
-│   │   │   │   │       ├── audit_worker.go
-│   │   │   │   │       ├── session_cleanup_worker.go
-│   │   │   │   │       ├── token_cleanup_worker.go
-│   │   │   │   │       └── worker.go
+│   │   │   │   │   ├── workers
+│   │   │   │   │   │   ├── audit_worker.go
+│   │   │   │   │   │   ├── session_cleanup_worker.go
+│   │   │   │   │   │   ├── token_cleanup_worker.go
+│   │   │   │   │   │   └── worker.go
+│   │   │   │   │   └── module.go
 │   │   │   │   ├── badges
 │   │   │   │   │   ├── application
 │   │   │   │   │   │   ├── commands.go
@@ -4394,8 +4397,10 @@
 │   │   │   │   │   │   │   ├── profile_repo.go
 │   │   │   │   │   │   │   ├── repository.go
 │   │   │   │   │   │   │   └── role_repo.go
-│   │   │   │   │   │   └── search
-│   │   │   │   │   │       └── profile_index.go
+│   │   │   │   │   │   ├── search
+│   │   │   │   │   │   │   └── profile_index.go
+│   │   │   │   │   │   └── storage
+│   │   │   │   │   │       └── local_storage.go
 │   │   │   │   │   ├── interfaces
 │   │   │   │   │   │   ├── dto
 │   │   │   │   │   │   │   ├── device_request.go
@@ -4416,10 +4421,11 @@
 │   │   │   │   │   │   │   ├── username_validator.go
 │   │   │   │   │   │   │   └── validator.go
 │   │   │   │   │   │   └── routes.go
-│   │   │   │   │   └── workers
-│   │   │   │   │       ├── device_cleanup_worker.go
-│   │   │   │   │       ├── profile_sync_worker.go
-│   │   │   │   │       └── worker.go
+│   │   │   │   │   ├── workers
+│   │   │   │   │   │   ├── device_cleanup_worker.go
+│   │   │   │   │   │   ├── profile_sync_worker.go
+│   │   │   │   │   │   └── worker.go
+│   │   │   │   │   └── module.go
 │   │   │   │   └── voice_reading
 │   │   │   │       ├── application
 │   │   │   │       │   ├── analytics_service.go

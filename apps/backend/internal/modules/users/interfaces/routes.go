@@ -14,6 +14,8 @@ func RegisterRoutes(r gin.IRouter, authMiddleware gin.HandlerFunc, profileHandle
 	group.Use(authMiddleware)
 	{
 		group.GET("/me", profileHandler.Me)
+		group.PATCH("/me", profileHandler.UpdateProfile)
 		group.POST("/me/avatar", profileHandler.UploadAvatar)
+		group.POST("/me/cover", profileHandler.UploadCover)
 	}
 }

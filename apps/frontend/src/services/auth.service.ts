@@ -31,8 +31,12 @@ export interface UserProfile {
   email: string;
   bio?: string | null;
   avatar_url?: string | null;
+  cover_url?: string | null;
   country_code?: string | null;
   locale: string;
+  timezone: string;
+  gender: 'male' | 'female' | 'unspecified';
+  birth_date?: string | null;
   is_profile_public: boolean;
   created_at: string;
   last_login_at?: string | null;

@@ -23,4 +23,11 @@ type ProfileRepository interface {
 
 	// SetAvatar points a profile's avatar_file_id at an existing shared.files row.
 	SetAvatar(ctx context.Context, accountID, fileID string) error
+
+	// SetCover points a profile's cover_file_id at an existing shared.files row.
+	SetCover(ctx context.Context, accountID, fileID string) error
+
+	// Update applies a partial update (PATCH semantics — nil fields are
+	// left untouched) to a profile.
+	Update(ctx context.Context, accountID string, update domain.ProfileUpdate) error
 }

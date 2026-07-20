@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { getCurrentUser, type UserProfile } from '../../../services/auth.service';
-import { uploadAvatar } from '../../../services/users.service';
+import { uploadAvatar, uploadCover, updateProfile, type ProfileUpdatePayload } from '../../../services/users.service';
 
 // ==================== TYPES ====================
 type ProfileTab = 'posts' | 'books' | 'articles' | 'audio' | 'podcast' | 'edits';
@@ -165,6 +165,7 @@ export default function ProfileHeader() {
   const [avatarHover, setAvatarHover] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
 
   // ---- Real user data from the database (via /api/v1/users/me) ----
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -206,9 +207,27 @@ export default function ProfileHeader() {
 
   const [avatarError, setAvatarError] = useState<string | null>(null);
 
+  const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5MB — must match the backend's business rule
+  const ALLOWED_AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    // Validate on the client BEFORE sending anything — catches oversized/
+    // wrong-type files instantly instead of relying on the network
+    // request to fail (a large enough file can abort the connection
+    // rather than return a clean error).
+    if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
+      setAvatarError('نوع الملف غير مدعوم — استخدم PNG, JPEG, WEBP أو GIF');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      setAvatarError('حجم الصورة أكبر من 5 ميجابايت');
+      e.target.value = '';
+      return;
+    }
 
     const token = localStorage.getItem('niblan_token');
     if (!token) return;
@@ -223,6 +242,89 @@ export default function ProfileHeader() {
     } finally {
       setIsUploading(false);
       e.target.value = ''; // allow re-selecting the same file next time
+    }
+  };
+
+  const [isCoverUploading, setIsCoverUploading] = useState(false);
+  const [coverError, setCoverError] = useState<string | null>(null);
+
+  // ---- Edit profile modal ----
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState<ProfileUpdatePayload>({});
+  const [editSubmitting, setEditSubmitting] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  const openEditModal = () => {
+    setEditForm({
+      username: user?.username ?? '',
+      display_name: user?.display_name ?? '',
+      bio: user?.bio ?? '',
+      country_code: user?.country_code ?? '',
+      timezone: user?.timezone ?? '',
+      gender: user?.gender ?? 'unspecified',
+      birth_date: user?.birth_date ?? '',
+      is_profile_public: user?.is_profile_public ?? true,
+    });
+    setEditError(null);
+    setIsEditing(true);
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = localStorage.getItem('niblan_token');
+    if (!token) return;
+
+    setEditSubmitting(true);
+    setEditError(null);
+    try {
+      // country_code/timezone/birth_date are optional — an empty string
+      // means "the user didn't touch this", so drop it rather than send
+      // "" (which the backend now also tolerates, but no need to rely on
+      // that). bio stays even when empty — an empty bio is a real value
+      // (clears it), not an absent one.
+      const payload: ProfileUpdatePayload = { ...editForm };
+      if (!payload.country_code) delete payload.country_code;
+      if (!payload.timezone) delete payload.timezone;
+      if (!payload.birth_date) delete payload.birth_date;
+
+      const updated = await updateProfile(token, payload);
+      setUser(updated);
+      setIsEditing(false);
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'فشل حفظ التعديلات');
+    } finally {
+      setEditSubmitting(false);
+    }
+  };
+
+  const handleCoverFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
+      setCoverError('نوع الملف غير مدعوم — استخدم PNG, JPEG, WEBP أو GIF');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      setCoverError('حجم الصورة أكبر من 5 ميجابايت');
+      e.target.value = '';
+      return;
+    }
+
+    const token = localStorage.getItem('niblan_token');
+    if (!token) return;
+
+    setCoverError(null);
+    setIsCoverUploading(true);
+    try {
+      const updated = await uploadCover(token, file);
+      setUser(updated);
+    } catch (err) {
+      setCoverError(err instanceof Error ? err.message : 'فشل رفع صورة الغلاف');
+    } finally {
+      setIsCoverUploading(false);
+      e.target.value = '';
     }
   };
 
@@ -264,16 +366,40 @@ export default function ProfileHeader() {
       {/* ===== COVER PHOTO ===== */}
       <div className="relative h-48 sm:h-64 lg:h-72 overflow-hidden">
         {/* Cover Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#f43f5e]/20 via-[#0f172a] to-[#0ea5e9]/10" />
+        {user.cover_url ? (
+          <img src={user.cover_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-[#f43f5e]/20 via-[#0f172a] to-[#0ea5e9]/10" />
+        )}
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMS41Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-50" />
-        <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-[#f43f5e]/10 rounded-full blur-[100px]" />
-        <div className="absolute -top-20 -right-20 w-60 h-60 bg-[#0ea5e9]/10 rounded-full blur-[80px]" />
+        {!user.cover_url && (
+          <>
+            <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-[#f43f5e]/10 rounded-full blur-[100px]" />
+            <div className="absolute -top-20 -right-20 w-60 h-60 bg-[#0ea5e9]/10 rounded-full blur-[80px]" />
+          </>
+        )}
 
         {/* Cover Edit */}
-        <button className="absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/40 backdrop-blur-sm border border-white/10 text-xs text-white/80 hover:text-white hover:bg-black/60 transition-all duration-200">
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" /><path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" /></svg>
+        <button
+          type="button"
+          onClick={() => coverInputRef.current?.click()}
+          disabled={isCoverUploading}
+          className="absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/40 backdrop-blur-sm border border-white/10 text-xs text-white/80 hover:text-white hover:bg-black/60 transition-all duration-200 disabled:opacity-60"
+        >
+          {isCoverUploading ? (
+            <svg className="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+            </svg>
+          ) : (
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" /><path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" /></svg>
+          )}
           تغيير الغلاف
         </button>
+        <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={handleCoverFileChange} />
+        {coverError && (
+          <p className="absolute top-14 left-4 text-xs text-red-300 bg-black/40 backdrop-blur-sm rounded-lg px-3 py-1.5">{coverError}</p>
+        )}
       </div>
 
       {/* ===== PROFILE INFO SECTION ===== */}
@@ -294,9 +420,9 @@ export default function ProfileHeader() {
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                   </svg>
                 ) : user.avatar_url ? (
-                  <img src={user.avatar_url} alt={user.name} className="w-full h-full object-cover rounded-2xl" />
+                  <img src={user.avatar_url} alt={user.display_name} className="w-full h-full object-cover rounded-2xl" />
                 ) : (
-                  <span className="font-bold">{getInitial(user.name)}</span>
+                  <span className="font-bold">{getInitial(user.display_name)}</span>
                 )}
               </div>
 
@@ -319,8 +445,8 @@ export default function ProfileHeader() {
             <div className="flex-1 text-center sm:text-right sm:pb-2">
               <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                 <div className="flex-1">
-                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{user.name}</h1>
-                  <p className="text-sm text-slate-400 mt-1">{user.email}</p>
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{user.display_name}</h1>
+                  <p className="text-sm text-slate-400 mt-1" dir="ltr">@{user.username}</p>
                 </div>
                 <div className="flex items-center gap-2.5 justify-center sm:justify-end">
                   <button
@@ -341,7 +467,11 @@ export default function ProfileHeader() {
                   <button className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/[0.08] transition-all duration-200">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" /></svg>
                   </button>
-                  <button className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/[0.08] transition-all duration-200">
+                  <button
+                    onClick={openEditModal}
+                    className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/[0.08] transition-all duration-200"
+                    title="تعديل البروفايل"
+                  >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" /><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                   </button>
                 </div>
@@ -585,6 +715,140 @@ export default function ProfileHeader() {
           </div>
         </div>
       </div>
+
+      {/* ===== EDIT PROFILE MODAL ===== */}
+      {isEditing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setIsEditing(false)}>
+          <div
+            className="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl bg-[#0f172a] border border-white/[0.08] p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-semibold">تعديل البروفايل</h2>
+              <button onClick={() => setIsEditing(false)} className="text-slate-500 hover:text-white transition-colors">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+            </div>
+
+            {editError && (
+              <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-100">
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleEditSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs text-slate-500 mb-1.5">اسم المستخدم</label>
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={editForm.username ?? ''}
+                  onChange={(e) => setEditForm({ ...editForm, username: e.target.value })}
+                  className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl py-3 px-4 text-sm text-white outline-none focus:border-[#f43f5e]/50 transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-500 mb-1.5">الاسم الكامل</label>
+                <input
+                  type="text"
+                  value={editForm.display_name ?? ''}
+                  onChange={(e) => setEditForm({ ...editForm, display_name: e.target.value })}
+                  className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl py-3 px-4 text-sm text-white outline-none focus:border-[#f43f5e]/50 transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-slate-500 mb-1.5">نبذة تعريفية</label>
+                <textarea
+                  value={editForm.bio ?? ''}
+                  onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
+                  rows={3}
+                  maxLength={500}
+                  className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl py-3 px-4 text-sm text-white outline-none focus:border-[#f43f5e]/50 transition-colors resize-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs text-slate-500 mb-1.5">كود البلد (مثال: EG)</label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    maxLength={2}
+                    value={editForm.country_code ?? ''}
+                    onChange={(e) => setEditForm({ ...editForm, country_code: e.target.value.toUpperCase() })}
+                    className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl py-3 px-4 text-sm text-white outline-none focus:border-[#f43f5e]/50 transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-500 mb-1.5">الجنس</label>
+                  <select
+                    value={editForm.gender ?? 'unspecified'}
+                    onChange={(e) => setEditForm({ ...editForm, gender: e.target.value as ProfileUpdatePayload['gender'] })}
+                    className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl py-3 px-4 text-sm text-white outline-none focus:border-[#f43f5e]/50 transition-colors"
+                  >
+                    <option value="unspecified" className="bg-[#0f172a]">غير محدد</option>
+                    <option value="male" className="bg-[#0f172a]">ذكر</option>
+                    <option value="female" className="bg-[#0f172a]">أنثى</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs text-slate-500 mb-1.5">تاريخ الميلاد</label>
+                  <input
+                    type="date"
+                    dir="ltr"
+                    value={editForm.birth_date ?? ''}
+                    onChange={(e) => setEditForm({ ...editForm, birth_date: e.target.value })}
+                    className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl py-3 px-4 text-sm text-white outline-none focus:border-[#f43f5e]/50 transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-500 mb-1.5">المنطقة الزمنية</label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    placeholder="Africa/Cairo"
+                    value={editForm.timezone ?? ''}
+                    onChange={(e) => setEditForm({ ...editForm, timezone: e.target.value })}
+                    className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl py-3 px-4 text-sm text-white outline-none focus:border-[#f43f5e]/50 transition-colors"
+                  />
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={editForm.is_profile_public ?? true}
+                  onChange={(e) => setEditForm({ ...editForm, is_profile_public: e.target.checked })}
+                  className="w-4 h-4 rounded accent-[#f43f5e]"
+                />
+                <span className="text-sm text-slate-400">البروفايل عام (يظهر لباقي المستخدمين)</span>
+              </label>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(false)}
+                  className="flex-1 py-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-slate-300 hover:bg-white/[0.08] transition-colors"
+                >
+                  إلغاء
+                </button>
+                <button
+                  type="submit"
+                  disabled={editSubmitting}
+                  className="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#f43f5e] to-[#e11d48] text-white text-sm font-semibold disabled:opacity-60 transition-all"
+                >
+                  {editSubmitting ? 'جاري الحفظ...' : 'حفظ التعديلات'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
