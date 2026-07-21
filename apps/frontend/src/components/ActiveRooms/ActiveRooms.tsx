@@ -40,7 +40,7 @@ export default function ActiveRooms({ locale }: ActiveRoomsProps) {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {ROOMS.map((room) => (
-          <div key={room.href} className="relative rounded-xl overflow-hidden h-44">
+          <div key={room.href} className="relative rounded-xl overflow-hidden h-44 bg-[#DDD1B0]">
             <img src={room.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
             <div className="absolute inset-0 p-3 flex flex-col justify-between">

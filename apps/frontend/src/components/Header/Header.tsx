@@ -88,7 +88,7 @@ export default function Header({ locale }: HeaderProps) {
         </Link>
 
         {/* Center nav */}
-        <nav className="hidden xl:flex items-center gap-5 text-sm text-[#4A4436] whitespace-nowrap">
+        <nav className="flex items-center gap-3 lg:gap-5 text-sm text-[#4A4436] whitespace-nowrap overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.href}
@@ -107,7 +107,7 @@ export default function Header({ locale }: HeaderProps) {
 
         {/* Right-side actions */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="hidden md:flex items-center gap-2 bg-white border border-[#E8DFCB] rounded-full px-4 py-2 w-56 lg:w-72 text-[#8A8172]">
+          <div className="hidden lg:flex items-center gap-2 bg-white border border-[#E8DFCB] rounded-full px-4 py-2 w-56 xl:w-72 text-[#8A8172]">
             <SearchIcon />
             <input
               type="text"
@@ -143,15 +143,13 @@ export default function Header({ locale }: HeaderProps) {
             </span>
           </button>
 
-          <button type="button" className="flex items-center gap-1 shrink-0">
+          <Link href={`/${locale}/profile`} className="flex items-center gap-1 shrink-0">
             {/* ⚠ placeholder avatar path — wire up to the real user avatar */}
-            <img
-              src="/images/avatar-placeholder.jpg"
-              alt=""
-              className="w-9 h-9 rounded-full object-cover border border-[#E8DFCB]"
-            />
+            <span className="w-9 h-9 rounded-full bg-[#E8DFCB] overflow-hidden border border-[#E8DFCB] block">
+              <img src="/images/avatar-placeholder.jpg" alt="" className="w-full h-full object-cover" />
+            </span>
             <ChevronIcon />
-          </button>
+          </Link>
         </div>
       </div>
     </header>

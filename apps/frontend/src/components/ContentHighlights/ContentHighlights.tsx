@@ -68,7 +68,7 @@ export default function ContentHighlights({ locale }: ContentHighlightsProps) {
           <div className="space-y-4">
             {BOOKS.map((book, i) => (
               <Link key={i} href={`/${locale}/interactive-books/${i}`} className="flex gap-3 group">
-                <div className="relative w-16 h-20 shrink-0 rounded-lg overflow-hidden">
+                <div className="relative w-16 h-20 shrink-0 rounded-lg overflow-hidden bg-[#EFE8D8]">
                   <img src={book.image} alt="" className="w-full h-full object-cover" />
                   <span className="absolute top-1 right-1 bg-[#C69A3E] text-[#15130D] text-[9px] font-bold px-1.5 py-0.5 rounded">
                     {isArabic ? 'تفاعلي' : 'Interactive'}
@@ -112,7 +112,7 @@ export default function ContentHighlights({ locale }: ContentHighlightsProps) {
                   <div className="font-semibold text-sm text-[#211B12] truncate">{isArabic ? item.ar : item.en}</div>
                   <div className="text-xs text-[#8A8172]">{item.minutes} {isArabic ? 'دقيقة' : 'min'}</div>
                 </div>
-                <img src={item.image} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0" />
+                <img src={item.image} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0 bg-[#EFE8D8]" />
                 <button type="button" aria-label={isArabic ? 'خيارات' : 'Options'} className="text-[#B3AB98] hover:text-[#8A8172] shrink-0">
                   <DotsIcon />
                 </button>
@@ -131,7 +131,7 @@ export default function ContentHighlights({ locale }: ContentHighlightsProps) {
           <div className="space-y-4">
             {ARTICLES.map((article, i) => (
               <Link key={i} href={`/${locale}/articles/${i}`} className="flex items-center gap-3 group">
-                <img src={article.image} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
+                <img src={article.image} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0 bg-[#EFE8D8]" />
                 <div className="min-w-0">
                   <div className="font-semibold text-sm text-[#211B12] group-hover:text-[#C69A3E] transition truncate">
                     {isArabic ? article.ar : article.en}

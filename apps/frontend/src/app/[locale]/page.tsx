@@ -1,12 +1,14 @@
 import React from 'react';
-import Header from '../../components/Header';
-import HomeHero from '../../components/HomeHero';
-import HomeFeatures from '../../components/HomeFeatures';
-import KnowledgeGates from '../../components/KnowledgeGates';
-import ContentHighlights from '../../components/ContentHighlights';
-import ActiveRooms from '../../components/ActiveRooms';
-import AIAssistantPromo from '../../components/AIAssistantPromo';
-import Sidebar from '../../components/Sidebar';
+import {
+  Header,
+  HomeHero,
+  HomeFeatures,
+  KnowledgeGates,
+  ContentHighlights,
+  ActiveRooms,
+  AIAssistantPromo,
+  Sidebar,
+} from '../../components/HomePage';
 
 interface RootPageProps {
   params: Promise<{

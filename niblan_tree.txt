@@ -2123,8 +2123,7 @@
 │   │   │   │   │   │   ├── creation_type.go
 │   │   │   │   │   │   ├── creation_visibility.go
 │   │   │   │   │   │   ├── errors.go
-│   │   │   │   │   │   ├── events.go
-│   │   │   │   │   │   └── types.go
+│   │   │   │   │   │   └── events.go
 │   │   │   │   │   ├── infrastructure
 │   │   │   │   │   │   ├── cache
 │   │   │   │   │   │   │   ├── creation_cache.go
@@ -2137,13 +2136,16 @@
 │   │   │   │   │   │       ├── creation_lifecycle_repo.go
 │   │   │   │   │   │       ├── creation_metadata_repo.go
 │   │   │   │   │   │       ├── creation_repo.go
-│   │   │   │   │   │       └── creation_type_repo.go
+│   │   │   │   │   │       ├── creation_type_repo.go
+│   │   │   │   │   │       └── repository.go
 │   │   │   │   │   ├── interfaces
 │   │   │   │   │   │   ├── dto
 │   │   │   │   │   │   │   ├── creation_request.go
 │   │   │   │   │   │   │   ├── creation_response.go
 │   │   │   │   │   │   │   ├── lifecycle_request.go
-│   │   │   │   │   │   │   └── registry_request.go
+│   │   │   │   │   │   │   ├── registry_request.go
+│   │   │   │   │   │   │   ├── request.go
+│   │   │   │   │   │   │   └── response.go
 │   │   │   │   │   │   ├── handler
 │   │   │   │   │   │   │   ├── creation_handler.go
 │   │   │   │   │   │   │   ├── lifecycle_handler.go
@@ -2152,11 +2154,12 @@
 │   │   │   │   │   │   │   ├── creation_validator.go
 │   │   │   │   │   │   │   └── type_validator.go
 │   │   │   │   │   │   └── routes.go
-│   │   │   │   │   └── workers
-│   │   │   │   │       ├── analytics_worker.go
-│   │   │   │   │       ├── cleanup_worker.go
-│   │   │   │   │       ├── discovery_worker.go
-│   │   │   │   │       └── lifecycle_worker.go
+│   │   │   │   │   ├── workers
+│   │   │   │   │   │   ├── analytics_worker.go
+│   │   │   │   │   │   ├── cleanup_worker.go
+│   │   │   │   │   │   ├── discovery_worker.go
+│   │   │   │   │   │   └── lifecycle_worker.go
+│   │   │   │   │   └── module.go
 │   │   │   │   ├── content_permissions
 │   │   │   │   │   ├── application
 │   │   │   │   │   │   ├── commands.go
@@ -4981,10 +4984,34 @@
 │   │   └── vite.config.ts
 │   └── frontend
 │       ├── public
+│       │   ├── images
+│       │   │   ├── ai-assistant-bg.jpg
+│       │   │   ├── article-1.jpg
+│       │   │   ├── article-2.jpg
+│       │   │   ├── article-3.jpg
+│       │   │   ├── audio-1.jpg
+│       │   │   ├── audio-2.jpg
+│       │   │   ├── audio-3.jpg
+│       │   │   ├── avatar-placeholder.jpg
+│       │   │   ├── book-1.jpg
+│       │   │   ├── book-2.jpg
+│       │   │   ├── book-3.jpg
+│       │   │   ├── friend-1.jpg
+│       │   │   ├── friend-2.jpg
+│       │   │   ├── friend-3.jpg
+│       │   │   ├── gate-business.jpg
+│       │   │   ├── gate-history.jpg
+│       │   │   ├── gate-literature.jpg
+│       │   │   ├── gate-philosophy.jpg
+│       │   │   ├── gate-science.jpg
+│       │   │   ├── hero-city.jpg
+│       │   │   ├── room-1.jpg
+│       │   │   ├── room-2.jpg
+│       │   │   ├── room-3.jpg
+│       │   │   └── room-4.jpg
 │       │   ├── favicon.ico
 │       │   ├── fonts
 │       │   ├── icons
-│       │   ├── images
 │       │   └── robots.txt
 │       ├── src
 │       │   ├── app
@@ -4997,6 +5024,9 @@
 │       │   │   ├── globals.css
 │       │   │   └── layout.tsx
 │       │   ├── components
+│       │   │   ├── ActiveRooms
+│       │   │   │   ├── ActiveRooms.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── admin
 │       │   │   │   ├── Analytics
 │       │   │   │   │   ├── AdminAnalytics.tsx
@@ -5052,6 +5082,9 @@
 │       │   │   │   ├── SummaryPanel
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── SummaryPanel.tsx
+│       │   │   │   └── index.ts
+│       │   │   ├── AIAssistantPromo
+│       │   │   │   ├── AIAssistantPromo.tsx
 │       │   │   │   └── index.ts
 │       │   │   ├── articles
 │       │   │   │   ├── ArticleCard
@@ -5166,6 +5199,9 @@
 │       │   │   │   │   ├── TrendingItem.tsx
 │       │   │   │   │   └── TrendingList.tsx
 │       │   │   │   └── index.ts
+│       │   │   ├── ContentHighlights
+│       │   │   │   ├── ContentHighlights.tsx
+│       │   │   │   └── index.ts
 │       │   │   ├── dashboard
 │       │   │   │   ├── Dashboard.tsx
 │       │   │   │   └── index.ts
@@ -5203,6 +5239,9 @@
 │       │   │   ├── HomeHero
 │       │   │   │   ├── HomeHero.tsx
 │       │   │   │   └── index.ts
+│       │   │   ├── KnowledgeGates
+│       │   │   │   ├── index.ts
+│       │   │   │   └── KnowledgeGates.tsx
 │       │   │   ├── layout
 │       │   │   │   ├── AppShell
 │       │   │   │   │   ├── AppShell.tsx
@@ -5403,6 +5442,9 @@
 │       │   │   │   └── SeasonRewards
 │       │   │   │       ├── index.ts
 │       │   │   │       └── SeasonRewards.tsx
+│       │   │   ├── SectionHeader
+│       │   │   │   ├── index.ts
+│       │   │   │   └── SectionHeader.tsx
 │       │   │   ├── settings
 │       │   │   │   ├── AppearanceSettings
 │       │   │   │   │   ├── AppearanceSettings.tsx
@@ -5423,6 +5465,9 @@
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── SubscriptionSettings.tsx
 │       │   │   │   └── index.ts
+│       │   │   ├── Sidebar
+│       │   │   │   ├── index.ts
+│       │   │   │   └── Sidebar.tsx
 │       │   │   ├── text-edit
 │       │   │   │   ├── EditPlayer
 │       │   │   │   │   ├── EditPlayer.tsx
@@ -5610,6 +5655,7 @@
 │       │   │   ├── content-moderation.service.ts
 │       │   │   ├── content-recommendation.service.ts
 │       │   │   ├── content-seasons.service.ts
+│       │   │   ├── content.service.ts
 │       │   │   ├── creator.service.ts
 │       │   │   ├── discovery.service.ts
 │       │   │   ├── feed.service.ts

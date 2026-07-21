@@ -15,6 +15,7 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	authmodule "github.com/niblan/niblan/internal/modules/auth"
+	contentcreation "github.com/niblan/niblan/internal/modules/content_creation"
 	usersmodule "github.com/niblan/niblan/internal/modules/users"
 )
 
@@ -103,6 +104,12 @@ func main() {
 
 	// Users module owns /api/v1/users/me, protected by auth's middleware
 	usersMod.MountRoutes(r, authMod.AuthMiddleware)
+
+	// Content creation module owns /api/v1/creations/mine — the profile's
+	// منشورات tab. Read-only for now; actually creating posts is a
+	// separate future feature.
+	creationsMod := contentcreation.New(db)
+	creationsMod.MountRoutes(r, authMod.AuthMiddleware)
 
 	// ---- Placeholder content routes (still mock data — separate task) ----
 	r.GET("/api/v1/users", usersHandler)

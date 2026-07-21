@@ -1,12 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { getCurrentUser, type UserProfile } from '../../../services/auth.service';
 import { uploadAvatar, uploadCover, updateProfile, type ProfileUpdatePayload } from '../../../services/users.service';
+import { getMyCreations, createPost, type Creation } from '../../../services/content.service';
 
 // ==================== TYPES ====================
 type ProfileTab = 'posts' | 'books' | 'articles' | 'audio' | 'podcast' | 'edits';
 
 interface PostItem {
-  id: number;
+  id: string;
   title: string;
   excerpt: string;
   likes: number;
@@ -69,14 +70,10 @@ const tabs: { id: ProfileTab; label: string; icon: React.ReactNode; count: numbe
   },
 ];
 
-const posts: PostItem[] = [
-  { id: 1, title: 'كيف تبني عادات إيجابية تدوم', excerpt: 'في هذا المقال أشارككم تجربتي الشخصية في بناء العادات الإيجابية والتحول من التخطيط المستمر إلى التنفيذ الفعلي...', likes: 342, comments: 28, date: 'منذ ساعتين', pinned: true, image: '🧠' },
-  { id: 2, title: 'مراجعة كتاب "العادات الذرية"', excerpt: 'كتاب من أهم الكتب التي قرأتها هذا العام. جيمس كلير يقدم منهجية واضحة لبناء عادات أفضل...', likes: 218, comments: 15, date: 'منذ يومين', image: '📚' },
-  { id: 3, title: 'أدوات الإنتاجية التي أستخدمها يومياً', excerpt: 'مجموعة مختارة من الأدوات والتطبيقات التي ساعدتني على زيادة إنتاجيتي بشكل ملحوظ خلال العام الماضي...', likes: 456, comments: 42, date: 'منذ 3 أيام' },
-  { id: 4, title: 'فلسفة الستويكية في الحياة المعاصرة', excerpt: 'كيف يمكننا الاستفادة من مبادئ الفلسفة الرومانية القديمة في مواجهة تحديات العصر الحديث...', likes: 189, comments: 11, date: 'منذ أسبوع', image: '🏛️' },
-  { id: 5, title: 'رحلتي في تعلم البرمجة', excerpt: 'بدأت رحلتي في عالم البرمجة من الصفر قبل ثلاث سنوات. في هذا المنشور أشارككم المراحل التي مررت بها...', likes: 523, comments: 67, date: 'منذ أسبوعين' },
-  { id: 6, title: 'نصائح للقراءة الفعّالة', excerpt: 'القراءة ليست مجرد تقليب الصفحات. إليكم استراتيجيات عملية للاستفادة القصوى من كل كتاب تقرؤونه...', likes: 312, comments: 24, date: 'منذ 3 أسابيع' },
-];
+// NOTE: mock "posts" data removed — منشورات now comes from
+// GET /api/v1/creations/mine (see the posts state + fetch effect in
+// the component below). books/articles/audioItems/podcasts/edits below
+// are still mock — not part of today's scope.
 
 const books: WorkItem[] = [
   { id: 1, title: 'فن التفكير الواضح', description: 'دليل عملي لتحسين التفكير النقدي واتخاذ القرارات', cover: '📕', category: 'تطوير ذاتي', date: '2024', reads: 12400 },
@@ -202,6 +199,92 @@ export default function ProfileHeader() {
       cancelled = true;
     };
   }, []);
+
+  // ---- منشورات (real data from content_creation.creations) ----
+  const [posts, setPosts] = useState<PostItem[]>([]);
+  const [postsLoading, setPostsLoading] = useState(true);
+  const [postsError, setPostsError] = useState<string | null>(null);
+
+  const formatRelativeDate = (iso: string) => {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return new Intl.DateTimeFormat('ar', { year: 'numeric', month: 'long', day: 'numeric' }).format(d);
+  };
+
+  useEffect(() => {
+    const token = localStorage.getItem('niblan_token');
+    if (!token) {
+      setPostsLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setPostsLoading(true);
+    getMyCreations(token)
+      .then((creations: Creation[]) => {
+        if (cancelled) return;
+        setPosts(
+          creations.map((c) => ({
+            id: c.id,
+            title: c.title,
+            excerpt: c.description ?? '',
+            // No likes/comments/reactions system wired up yet — showing
+            // 0 (real, if unbuilt) rather than a fabricated number.
+            likes: 0,
+            comments: 0,
+            date: formatRelativeDate(c.published_at ?? c.created_at),
+          }))
+        );
+        setPostsError(null);
+      })
+      .catch((err) => {
+        if (!cancelled) setPostsError(err instanceof Error ? err.message : 'تعذر تحميل المنشورات');
+      })
+      .finally(() => {
+        if (!cancelled) setPostsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // ---- إنشاء منشور جديد ----
+  const [newPostTitle, setNewPostTitle] = useState('');
+  const [newPostBody, setNewPostBody] = useState('');
+  const [postSubmitting, setPostSubmitting] = useState(false);
+  const [postSubmitError, setPostSubmitError] = useState<string | null>(null);
+
+  const handleCreatePost = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPostTitle.trim()) return;
+
+    const token = localStorage.getItem('niblan_token');
+    if (!token) return;
+
+    setPostSubmitting(true);
+    setPostSubmitError(null);
+    try {
+      const created = await createPost(token, newPostTitle.trim(), newPostBody.trim() || undefined);
+      setPosts((prev) => [
+        {
+          id: created.id,
+          title: created.title,
+          excerpt: created.description ?? '',
+          likes: 0,
+          comments: 0,
+          date: formatRelativeDate(created.published_at ?? created.created_at),
+        },
+        ...prev,
+      ]);
+      setNewPostTitle('');
+      setNewPostBody('');
+    } catch (err) {
+      setPostSubmitError(err instanceof Error ? err.message : 'فشل نشر المنشور');
+    } finally {
+      setPostSubmitting(false);
+    }
+  };
 
   const handleAvatarClick = () => fileInputRef.current?.click();
 
@@ -568,6 +651,57 @@ export default function ProfileHeader() {
 
             {/* ===== POSTS TAB ===== */}
             {activeData.type === 'posts' && (
+              <form onSubmit={handleCreatePost} className="mb-6 bg-white/[0.03] border border-white/[0.06] rounded-2xl p-5">
+                {postSubmitError && (
+                  <div className="mb-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-100">
+                    {postSubmitError}
+                  </div>
+                )}
+                <input
+                  type="text"
+                  placeholder="عنوان المنشور"
+                  value={newPostTitle}
+                  onChange={(e) => setNewPostTitle(e.target.value)}
+                  maxLength={300}
+                  className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 outline-none focus:border-[#f43f5e]/50 transition-colors mb-3"
+                />
+                <textarea
+                  placeholder="اكتب حاجة... (اختياري)"
+                  value={newPostBody}
+                  onChange={(e) => setNewPostBody(e.target.value)}
+                  rows={3}
+                  className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 outline-none focus:border-[#f43f5e]/50 transition-colors resize-none mb-3"
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={postSubmitting || !newPostTitle.trim()}
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#f43f5e] to-[#e11d48] text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  >
+                    {postSubmitting ? 'جاري النشر...' : 'نشر'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {activeData.type === 'posts' && postsLoading && (
+              <div className="flex items-center justify-center py-16">
+                <div className="relative w-6 h-6">
+                  <div className="absolute inset-0 rounded-full border-2 border-white/[0.08]" />
+                  <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[#f43f5e] animate-spin" />
+                </div>
+              </div>
+            )}
+
+            {activeData.type === 'posts' && !postsLoading && postsError && (
+              <p className="text-center text-sm text-red-400 py-16">{postsError}</p>
+            )}
+
+            {activeData.type === 'posts' && !postsLoading && !postsError && (activeData.items as PostItem[]).length === 0 && (
+              <p className="text-center text-sm text-slate-500 py-16">لا يوجد منشورات بعد</p>
+            )}
+
+            {activeData.type === 'posts' && !postsLoading && !postsError && (activeData.items as PostItem[]).length > 0 && (
               <div className="space-y-5">
                 {(activeData.items as PostItem[]).map((post) => (
                   <article key={post.id} className="group bg-white/[0.03] border border-white/[0.06] rounded-2xl p-5 sm:p-6 hover:bg-white/[0.05] hover:border-white/[0.1] transition-all duration-300">

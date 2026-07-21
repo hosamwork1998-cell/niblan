@@ -32,7 +32,7 @@ export default function KnowledgeGates({ locale }: KnowledgeGatesProps) {
           <Link
             key={gate.href}
             href={`/${locale}/gates/${gate.href}`}
-            className="group relative rounded-xl overflow-hidden h-40 block"
+            className="group relative rounded-xl overflow-hidden h-40 block bg-[#DDD1B0]"
           >
             <img src={gate.image} alt="" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-300" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />

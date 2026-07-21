@@ -40,10 +40,10 @@ export function middleware(request: NextRequest) {
     );
   }
 
-  // Redirect root to default locale dashboard
+  // Redirect root to default locale Home
   if (pathname === '/') {
     return NextResponse.redirect(
-      new URL(`/${DEFAULT_LOCALE}/dashboard`, request.url)
+      new URL(`/${DEFAULT_LOCALE}`, request.url)
     );
   }
 
@@ -64,8 +64,12 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
-     * - public folder
+     * - any path with a file extension (images, fonts, icons, robots.txt,
+     *   etc. served from /public — these are served at the URL root, not
+     *   under a literal "/public" prefix, so the old "public" exclusion
+     *   above never actually matched anything and these requests were
+     *   being redirected to a non-existent /ar/images/... route)
      */
-    '/((?!_next/static|_next/image|favicon.ico|public).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)',
   ],
 };

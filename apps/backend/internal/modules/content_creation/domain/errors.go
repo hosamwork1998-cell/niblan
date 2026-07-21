@@ -1,6 +1,11 @@
 package domain
 
-// errors.go generated to replace placeholder content and provide a minimal module stub.
-// This file is intentionally simple to preserve package structure and compile cleanly.
+import "errors"
 
-type ErrorsStub struct{}
+var (
+	// ErrContentTypeNotFound means content_creation.types has no row for
+	// the requested type_code — almost always means seed-content-types.sql
+	// hasn't been run yet.
+	ErrContentTypeNotFound = errors.New("content type not found — run the seed script for content_creation.types")
+	ErrCreationNotFound    = errors.New("creation not found")
+)

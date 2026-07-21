@@ -11,6 +11,7 @@ export default function AIAssistantPromo({ locale }: AIAssistantPromoProps) {
   return (
     <section className="py-4">
       <div className="relative rounded-2xl overflow-hidden bg-[#15130D] min-h-[180px] flex items-center">
+        {/* container already has a dark fallback bg, so a missing image here still looks intentional */}
         {/* ⚠ placeholder background art — replace with the real illustration asset */}
         <img
           src="/images/ai-assistant-bg.jpg"

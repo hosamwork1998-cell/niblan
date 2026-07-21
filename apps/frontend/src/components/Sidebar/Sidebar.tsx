@@ -52,7 +52,7 @@ export default function Sidebar({ locale }: SidebarProps) {
       <div className="bg-white border border-[#E8DFCB] rounded-2xl p-5">
         <div className="flex items-center gap-3 mb-4">
           {/* ⚠ placeholder avatar path */}
-          <img src="/images/avatar-placeholder.jpg" alt="" className="w-14 h-14 rounded-full object-cover" />
+          <img src="/images/avatar-placeholder.jpg" alt="" className="w-14 h-14 rounded-full object-cover bg-[#E8DFCB]" />
           <div className="min-w-0">
             <div className="text-xs text-[#8A8172]">{isArabic ? 'أهلاً بك' : 'Welcome back'}</div>
             <div className="font-bold text-sm text-[#211B12] truncate">{isArabic ? 'أحمد محمد' : 'Ahmed Mohamed'}</div>
@@ -124,7 +124,7 @@ export default function Sidebar({ locale }: SidebarProps) {
         <div className="space-y-3">
           {FRIEND_ACTIVITY.map((item, i) => (
             <div key={i} className="flex items-start gap-2.5">
-              <img src={item.avatar} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
+              <img src={item.avatar} alt="" className="w-8 h-8 rounded-full object-cover shrink-0 bg-[#E8DFCB]" />
               <div className="min-w-0">
                 <div className="text-xs text-[#4A4436] leading-snug">
                   <span className="font-semibold text-[#211B12]">{isArabic ? item.ar : item.en}</span>{' '}
