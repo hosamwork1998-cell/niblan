@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   font-family: Inter, system-ui, sans-serif;
 }
 
@@ -14,8 +14,8 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #020617;
-  color: #e2e8f0;
+  background-color: #F8F3E7;
+  color: #211B12;
 }
 
 * {
@@ -28,6 +28,27 @@ a {
 }
 
 ::selection {
-  background: #38bdf8;
-  color: #020617;
+  background: #C69A3E;
+  color: #15130D;
+}
+
+/* Make browser autofill (saved email/password) match the gold theme instead
+   of the default blue-grey. WebKit/Edge paint over the input background, so
+   we use a transition + box-shadow trick with the cream/gold palette. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: #B78D34;
+  caret-color: #211B12;
+  transition: background-color 9999s ease-in-out 0s;
+  /* Light gold tint to match the inputs */
+  box-shadow: 0 0 0px 1000px #FBF7EC inset;
+}
+
+/* Firefox autofill */
+input:autofill {
+  -webkit-text-fill-color: #B78D34;
+  caret-color: #211B12;
+  box-shadow: 0 0 0px 1000px #FBF7EC inset;
 }

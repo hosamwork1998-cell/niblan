@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import OAuthCallback from '../../../../../../components/auth/OAuthCallback';
 
 export default function Page() {
+  // OAuthCallback reads useSearchParams, which requires a Suspense boundary
+  // in the App Router when statically rendered.
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 p-8">
+    <Suspense fallback={null}>
       <OAuthCallback />
-    </main>
+    </Suspense>
   );
 }

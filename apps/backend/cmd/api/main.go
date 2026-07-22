@@ -16,6 +16,7 @@ import (
 
 	authmodule "github.com/niblan/niblan/internal/modules/auth"
 	contentcreation "github.com/niblan/niblan/internal/modules/content_creation"
+	postsmodule "github.com/niblan/niblan/internal/modules/posts"
 	usersmodule "github.com/niblan/niblan/internal/modules/users"
 )
 
@@ -105,11 +106,16 @@ func main() {
 	// Users module owns /api/v1/users/me, protected by auth's middleware
 	usersMod.MountRoutes(r, authMod.AuthMiddleware)
 
-	// Content creation module owns /api/v1/creations/mine — the profile's
-	// منشورات tab. Read-only for now; actually creating posts is a
-	// separate future feature.
+	// Content creation module owns /api/v1/creations/mine — kept for
+	// future content types (voice_reading, text_edit, podcast_episode).
+	// NOT used for منشورات anymore — that's the posts module below now.
 	creationsMod := contentcreation.New(db)
 	creationsMod.MountRoutes(r, authMod.AuthMiddleware)
+
+	// Posts module owns /api/v1/posts/* — the real backing for the
+	// profile's منشورات tab (posts, media, quotes, likes, comments).
+	postsMod := postsmodule.New(db, cdnBaseURL, uploadsDir)
+	postsMod.MountRoutes(r, authMod.AuthMiddleware)
 
 	// ---- Placeholder content routes (still mock data — separate task) ----
 	r.GET("/api/v1/users", usersHandler)

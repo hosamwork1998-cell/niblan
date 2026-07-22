@@ -5005,6 +5005,7 @@
 │       │   │   ├── gate-philosophy.jpg
 │       │   │   ├── gate-science.jpg
 │       │   │   ├── hero-city.jpg
+│       │   │   ├── logo.svg
 │       │   │   ├── room-1.jpg
 │       │   │   ├── room-2.jpg
 │       │   │   ├── room-3.jpg
@@ -5012,6 +5013,7 @@
 │       │   ├── favicon.ico
 │       │   ├── fonts
 │       │   ├── icons
+│       │   ├── logo.svg
 │       │   └── robots.txt
 │       ├── src
 │       │   ├── app
@@ -5024,9 +5026,6 @@
 │       │   │   ├── globals.css
 │       │   │   └── layout.tsx
 │       │   ├── components
-│       │   │   ├── ActiveRooms
-│       │   │   │   ├── ActiveRooms.tsx
-│       │   │   │   └── index.ts
 │       │   │   ├── admin
 │       │   │   │   ├── Analytics
 │       │   │   │   │   ├── AdminAnalytics.tsx
@@ -5082,9 +5081,6 @@
 │       │   │   │   ├── SummaryPanel
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── SummaryPanel.tsx
-│       │   │   │   └── index.ts
-│       │   │   ├── AIAssistantPromo
-│       │   │   │   ├── AIAssistantPromo.tsx
 │       │   │   │   └── index.ts
 │       │   │   ├── articles
 │       │   │   │   ├── ArticleCard
@@ -5199,9 +5195,6 @@
 │       │   │   │   │   ├── TrendingItem.tsx
 │       │   │   │   │   └── TrendingList.tsx
 │       │   │   │   └── index.ts
-│       │   │   ├── ContentHighlights
-│       │   │   │   ├── ContentHighlights.tsx
-│       │   │   │   └── index.ts
 │       │   │   ├── dashboard
 │       │   │   │   ├── Dashboard.tsx
 │       │   │   │   └── index.ts
@@ -5230,18 +5223,35 @@
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── ScoreSummary.tsx
 │       │   │   │   └── index.ts
-│       │   │   ├── Header
-│       │   │   │   ├── Header.tsx
+│       │   │   ├── HomePage
+│       │   │   │   ├── ActiveRooms
+│       │   │   │   │   ├── ActiveRooms.tsx
+│       │   │   │   │   └── index.ts
+│       │   │   │   ├── AIAssistantPromo
+│       │   │   │   │   ├── AIAssistantPromo.tsx
+│       │   │   │   │   └── index.ts
+│       │   │   │   ├── ContentHighlights
+│       │   │   │   │   ├── ContentHighlights.tsx
+│       │   │   │   │   └── index.ts
+│       │   │   │   ├── Header
+│       │   │   │   │   ├── Header.tsx
+│       │   │   │   │   └── index.ts
+│       │   │   │   ├── HomeFeatures
+│       │   │   │   │   ├── HomeFeatures.tsx
+│       │   │   │   │   └── index.ts
+│       │   │   │   ├── HomeHero
+│       │   │   │   │   ├── HomeHero.tsx
+│       │   │   │   │   └── index.ts
+│       │   │   │   ├── KnowledgeGates
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   └── KnowledgeGates.tsx
+│       │   │   │   ├── SectionHeader
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   └── SectionHeader.tsx
+│       │   │   │   ├── Sidebar
+│       │   │   │   │   ├── index.ts
+│       │   │   │   │   └── Sidebar.tsx
 │       │   │   │   └── index.ts
-│       │   │   ├── HomeFeatures
-│       │   │   │   ├── HomeFeatures.tsx
-│       │   │   │   └── index.ts
-│       │   │   ├── HomeHero
-│       │   │   │   ├── HomeHero.tsx
-│       │   │   │   └── index.ts
-│       │   │   ├── KnowledgeGates
-│       │   │   │   ├── index.ts
-│       │   │   │   └── KnowledgeGates.tsx
 │       │   │   ├── layout
 │       │   │   │   ├── AppShell
 │       │   │   │   │   ├── AppShell.tsx
@@ -5442,9 +5452,6 @@
 │       │   │   │   └── SeasonRewards
 │       │   │   │       ├── index.ts
 │       │   │   │       └── SeasonRewards.tsx
-│       │   │   ├── SectionHeader
-│       │   │   │   ├── index.ts
-│       │   │   │   └── SectionHeader.tsx
 │       │   │   ├── settings
 │       │   │   │   ├── AppearanceSettings
 │       │   │   │   │   ├── AppearanceSettings.tsx
@@ -5465,9 +5472,6 @@
 │       │   │   │   │   ├── index.ts
 │       │   │   │   │   └── SubscriptionSettings.tsx
 │       │   │   │   └── index.ts
-│       │   │   ├── Sidebar
-│       │   │   │   ├── index.ts
-│       │   │   │   └── Sidebar.tsx
 │       │   │   ├── text-edit
 │       │   │   │   ├── EditPlayer
 │       │   │   │   │   ├── EditPlayer.tsx

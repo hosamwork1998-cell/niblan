@@ -7,6 +7,8 @@ interface RegisterFormProps {
   onLogin?: () => void;
   isLoading?: boolean;
   errorMessage?: string | null;
+  /** 'ar' for Arabic copy, anything else for English. */
+  locale?: string;
 }
 
 function getPasswordStrength(password: string): { level: number; label: string; color: string; width: string } {
@@ -18,7 +20,7 @@ function getPasswordStrength(password: string): { level: number; label: string; 
   if (/[^A-Za-z0-9]/.test(password)) score++;
 
   const levels = [
-    { label: 'ضعيفة جداً', color: 'bg-red-500', width: '25%' },
+    { label: 'ضعيفة جداً', color: 'bg-[#C0392B]', width: '25%' },
     { label: 'ضعيفة', color: 'bg-orange-500', width: '50%' },
     { label: 'متوسطة', color: 'bg-yellow-500', width: '75%' },
     { label: 'قوية', color: 'bg-[#22c55e]', width: '100%' },
@@ -28,7 +30,66 @@ function getPasswordStrength(password: string): { level: number; label: string; 
   return { level: score, ...current };
 }
 
-export default function RegisterForm({ onSubmit, onLogin, isLoading: externalLoading, errorMessage }: RegisterFormProps) {
+export default function RegisterForm({
+  onSubmit,
+  onLogin,
+  isLoading: externalLoading,
+  errorMessage,
+  locale = 'ar',
+}: RegisterFormProps) {
+  const isArabic = locale === 'ar';
+  const t = isArabic
+    ? {
+        title: 'إنشاء حساب جديد',
+        subtitle: 'انضم إلى niblan وابدأ رحلتك معنا',
+        orEmail: 'أو سجّل بالبريد الإلكتروني',
+        username: 'اسم المستخدم (بالإنجليزية، بدون مسافات)',
+        name: 'الاسم الكامل',
+        email: 'البريد الإلكتروني',
+        password: 'كلمة المرور',
+        strength: 'قوة كلمة المرور',
+        reqLength: '8 أحرف على الأقل',
+        reqUpper: 'حرف كبير',
+        reqDigit: 'رقم',
+        reqSymbol: 'رمز خاص',
+        agreePrefix: 'أوافق على',
+        terms: 'الشروط والأحكام',
+        andWord: 'و',
+        privacy: 'سياسة الخصوصية',
+        submitting: 'جاري إنشاء الحساب...',
+        submit: 'إنشاء حساب',
+        haveAccount: 'لديك حساب بالفعل؟',
+        signIn: 'سجّل دخولك',
+        footerTerms: 'الشروط والأحكام',
+        footerPrivacy: 'سياسة الخصوصية',
+        footerHelp: 'المساعدة',
+      }
+    : {
+        title: 'Create account',
+        subtitle: 'Join Niblan and start your journey',
+        orEmail: 'or sign up with email',
+        username: 'Username (English, no spaces)',
+        name: 'Full name',
+        email: 'Email',
+        password: 'Password',
+        strength: 'Password strength',
+        reqLength: '8+ characters',
+        reqUpper: 'Uppercase',
+        reqDigit: 'Number',
+        reqSymbol: 'Symbol',
+        agreePrefix: 'I agree to the',
+        terms: 'Terms',
+        andWord: 'and',
+        privacy: 'Privacy Policy',
+        submitting: 'Creating account...',
+        submit: 'Create account',
+        haveAccount: 'Already have an account?',
+        signIn: 'Sign in',
+        footerTerms: 'Terms',
+        footerPrivacy: 'Privacy',
+        footerHelp: 'Help',
+      };
+
   const [username, setUsername] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -48,13 +109,18 @@ export default function RegisterForm({ onSubmit, onLogin, isLoading: externalLoa
     if (externalLoading === undefined) setTimeout(() => setInternalLoading(false), 2000);
   };
 
+  const fieldBase =
+    'w-full bg-white border rounded-xl py-4 px-4 text-sm text-[#211B12] placeholder-transparent outline-none transition-all duration-300';
+  const fieldFocused = 'border-[#C69A3E] shadow-[0_0_0_3px_rgba(198,154,62,0.15)] bg-white';
+  const fieldIdle = 'border-[#E8DFCB] hover:border-[#D9B565]';
+
   const renderField = (fieldKey: string, value: string, label: string, type: string = 'text', extra?: React.ReactNode) => (
     <div className="relative">
       <label
-        className={`absolute right-4 transition-all duration-300 pointer-events-none z-10 ${
+        className={`absolute left-4 transition-all duration-300 pointer-events-none z-10 ${
           focusedField === fieldKey || value
-            ? 'top-2 text-[10px] text-[#f43f5e] font-semibold tracking-wider uppercase'
-            : 'top-1/2 -translate-y-1/2 text-sm text-slate-500'
+            ? 'top-2 text-[10px] text-[#C69A3E] font-bold tracking-wider uppercase bg-white px-1'
+            : 'top-1/2 -translate-y-1/2 text-sm text-[#8A8172]'
         }`}
       >
         {label}
@@ -70,11 +136,7 @@ export default function RegisterForm({ onSubmit, onLogin, isLoading: externalLoa
         }}
         onFocus={() => setFocusedField(fieldKey)}
         onBlur={() => setFocusedField(null)}
-        className={`w-full bg-white/[0.04] border rounded-xl py-4 ${extra ? 'pl-12' : 'px-4'} text-sm text-white placeholder-transparent outline-none transition-all duration-300 ${
-          focusedField === fieldKey
-            ? 'border-[#f43f5e]/50 shadow-[0_0_0_3px_rgba(244,63,94,0.1)] bg-white/[0.06]'
-            : 'border-white/[0.08] hover:border-white/[0.15]'
-        }`}
+        className={`${fieldBase} ${extra ? 'pr-12 pl-4' : 'px-4'} ${focusedField === fieldKey ? fieldFocused : fieldIdle}`}
         dir={fieldKey === 'name' ? 'rtl' : 'ltr'}
       />
       {extra}
@@ -82,57 +144,55 @@ export default function RegisterForm({ onSubmit, onLogin, isLoading: externalLoa
   );
 
   return (
-    <div className="w-full max-w-md">
-      {/* Mobile Logo */}
-      <div className="flex items-center gap-3 mb-10 lg:hidden">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#f43f5e] to-[#e11d48] flex items-center justify-center shadow-lg shadow-[#f43f5e]/20">
-          <span className="text-white font-bold text-lg">N</span>
-        </div>
-        <span className="text-xl font-semibold tracking-tight">NIBLAN</span>
+    <div className="w-full">
+      <div className="mb-7">
+        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#15130D]">{t.title}</h2>
+        <p className="text-[#8A8172] mt-2 text-sm sm:text-base">{t.subtitle}</p>
       </div>
 
-      <div className="mb-8">
-        <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">إنشاء حساب جديد</h2>
-        <p className="text-slate-400 mt-2 text-sm sm:text-base">انضم إلى niblan وابدأ رحلتك معنا</p>
-      </div>
       {errorMessage ? (
-        <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-100 mb-6">
+        <div className="rounded-2xl border border-[#C0392B]/30 bg-[#C0392B]/10 p-4 text-sm text-[#C0392B] mb-5" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
       {/* Social Login */}
-      <div className="grid grid-cols-2 gap-3 mb-8">
-        <OAuthButton provider="google" />
-        <OAuthButton provider="apple" />
+      <div className="grid grid-cols-2 gap-3 mb-6">
+        <OAuthButton provider="google" locale={locale} />
+        <OAuthButton provider="apple" locale={locale} />
       </div>
 
       {/* Divider */}
-      <div className="relative mb-8">
+      <div className="relative mb-6">
         <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-white/[0.08]" />
+          <div className="w-full border-t border-[#E8DFCB]" />
         </div>
         <div className="relative flex justify-center">
-          <span className="bg-[#0f172a] px-4 text-xs text-slate-500 tracking-wide uppercase">أو سجّل بالبريد الإلكتروني</span>
+          <span className="bg-white px-4 text-xs text-[#B3AB98] tracking-wide uppercase">{t.orEmail}</span>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Username */}
-        {renderField('username', username, 'اسم المستخدم (بالإنجليزية، بدون مسافات)')}
+        {renderField('username', username, t.username)}
 
         {/* Full Name */}
-        {renderField('name', name, 'الاسم الكامل')}
+        {renderField('name', name, t.name)}
 
         {/* Email */}
-        {renderField('email', email, 'البريد الإلكتروني', 'email')}
+        {renderField('email', email, t.email, 'email')}
 
         {/* Password */}
-        {renderField('password', password, 'كلمة المرور', showPassword ? 'text' : 'password',
+        {renderField(
+          'password',
+          password,
+          t.password,
+          showPassword ? 'text' : 'password',
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-[#B3AB98] hover:text-[#C69A3E] transition-colors"
+            aria-label={isArabic ? 'إظهار كلمة المرور' : 'Show password'}
           >
             {showPassword ? (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
@@ -151,31 +211,25 @@ export default function RegisterForm({ onSubmit, onLogin, isLoading: externalLoa
         {password && (
           <div className="space-y-2 transition-all duration-300">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-500">قوة كلمة المرور</span>
-              <span className="text-xs font-medium" style={{ color: strength.level >= 3 ? '#22c55e' : strength.level >= 2 ? '#eab308' : '#ef4444' }}>
+              <span className="text-xs text-[#8A8172]">{t.strength}</span>
+              <span className="text-xs font-semibold" style={{ color: strength.level >= 3 ? '#22c55e' : strength.level >= 2 ? '#eab308' : '#C0392B' }}>
                 {strength.label}
               </span>
             </div>
-            <div className="h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ease-out ${strength.color}`}
-                style={{ width: strength.width }}
-              />
+            <div className="h-1.5 bg-[#F0E7CE] rounded-full overflow-hidden">
+              <div className={`h-full rounded-full transition-all duration-500 ease-out ${strength.color}`} style={{ width: strength.width }} />
             </div>
-            <div className="flex gap-3">
-              {['8 أحرف على الأقل', 'حرف كبير', 'رقم', 'رمز خاص'].map((req, i) => {
-                const checks = [
-                  password.length >= 8,
-                  /[A-Z]/.test(password),
-                  /[0-9]/.test(password),
-                  /[^A-Za-z0-9]/.test(password),
-                ];
-                return (
-                  <span key={i} className={`text-[10px] transition-colors duration-300 ${checks[i] ? 'text-[#22c55e]' : 'text-slate-600'}`}>
-                    {req}
-                  </span>
-                );
-              })}
+            <div className="flex gap-3 flex-wrap">
+              {[
+                { req: t.reqLength, met: password.length >= 8 },
+                { req: t.reqUpper, met: /[A-Z]/.test(password) },
+                { req: t.reqDigit, met: /[0-9]/.test(password) },
+                { req: t.reqSymbol, met: /[^A-Za-z0-9]/.test(password) },
+              ].map((item, i) => (
+                <span key={i} className={`text-[10px] transition-colors duration-300 ${item.met ? 'text-[#22c55e] font-semibold' : 'text-[#B3AB98]'}`}>
+                  {item.req}
+                </span>
+              ))}
             </div>
           </div>
         )}
@@ -184,16 +238,16 @@ export default function RegisterForm({ onSubmit, onLogin, isLoading: externalLoa
         <label className="group flex items-start gap-3 cursor-pointer">
           <div className="relative mt-0.5">
             <input type="checkbox" className="peer sr-only" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)} />
-            <div className="w-5 h-5 rounded-md border border-white/[0.15] bg-white/[0.04] peer-checked:bg-[#f43f5e] peer-checked:border-[#f43f5e] transition-all duration-300" />
+            <div className="w-5 h-5 rounded-md border border-[#E8DFCB] bg-white peer-checked:bg-[#C69A3E] peer-checked:border-[#C69A3E] transition-all duration-300" />
             <svg className="w-3 h-3 text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 peer-checked:opacity-100 transition-opacity pointer-events-none" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
             </svg>
           </div>
-          <span className="text-sm text-slate-400 leading-relaxed">
-            أوافق على{' '}
-            <a href="#" className="text-[#f43f5e] hover:text-[#fb7185] transition-colors font-medium">الشروط والأحكام</a>
-            {' '}و{' '}
-            <a href="#" className="text-[#f43f5e] hover:text-[#fb7185] transition-colors font-medium">سياسة الخصوصية</a>
+          <span className="text-sm text-[#4A4436] leading-relaxed">
+            {t.agreePrefix}{' '}
+            <a href="#" className="text-[#C69A3E] hover:text-[#B78D34] transition-colors font-semibold">{t.terms}</a>
+            {' '}{t.andWord}{' '}
+            <a href="#" className="text-[#C69A3E] hover:text-[#B78D34] transition-colors font-semibold">{t.privacy}</a>
           </span>
         </label>
 
@@ -201,9 +255,8 @@ export default function RegisterForm({ onSubmit, onLogin, isLoading: externalLoa
         <button
           type="submit"
           disabled={isLoading || !agreeTerms}
-          className="group relative w-full py-4 rounded-xl bg-gradient-to-r from-[#f43f5e] to-[#e11d48] text-white font-semibold text-sm overflow-hidden transition-all duration-300 hover:shadow-[0_10px_40px_-10px_rgba(244,63,94,0.4)] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+          className="group relative w-full py-4 rounded-xl bg-[#C69A3E] hover:bg-[#B78D34] text-[#15130D] font-bold text-sm overflow-hidden transition-all duration-300 hover:shadow-[0_10px_30px_-10px_rgba(198,154,62,0.5)] hover:scale-[1.01] active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
         >
-          <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
           <span className="relative flex items-center justify-center gap-2">
             {isLoading ? (
               <>
@@ -211,13 +264,13 @@ export default function RegisterForm({ onSubmit, onLogin, isLoading: externalLoa
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                 </svg>
-                <span>جاري إنشاء الحساب...</span>
+                <span>{t.submitting}</span>
               </>
             ) : (
               <>
-                <span>إنشاء حساب</span>
-                <svg className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3" />
+                <span>{t.submit}</span>
+                <svg className={`w-4 h-4 transition-transform duration-300 ${isArabic ? 'rotate-180 group-hover:-translate-x-1' : 'group-hover:translate-x-1'}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                 </svg>
               </>
             )}
@@ -226,19 +279,19 @@ export default function RegisterForm({ onSubmit, onLogin, isLoading: externalLoa
       </form>
 
       {/* Login Link */}
-      <p className="text-center text-sm text-slate-500 mt-8">
-        لديك حساب بالفعل؟{' '}
-        <button type="button" onClick={onLogin} className="text-white font-medium hover:text-[#f43f5e] transition-colors">
-          سجّل دخولك
+      <p className="text-center text-sm text-[#8A8172] mt-8">
+        {t.haveAccount}{' '}
+        <button type="button" onClick={onLogin} className="text-[#15130D] font-bold hover:text-[#C69A3E] transition-colors">
+          {t.signIn}
         </button>
       </p>
 
-      <div className="mt-12 pt-6 border-t border-white/[0.06] flex items-center justify-center gap-4">
-        <a href="#" className="text-xs text-slate-600 hover:text-slate-400 transition-colors">الشروط والأحكام</a>
-        <span className="text-slate-700">•</span>
-        <a href="#" className="text-xs text-slate-600 hover:text-slate-400 transition-colors">سياسة الخصوصية</a>
-        <span className="text-slate-700">•</span>
-        <a href="#" className="text-xs text-slate-600 hover:text-slate-400 transition-colors">المساعدة</a>
+      <div className="mt-10 pt-6 border-t border-[#E8DFCB] flex items-center justify-center gap-4">
+        <a href="#" className="text-xs text-[#8A8172] hover:text-[#C69A3E] transition-colors">{t.footerTerms}</a>
+        <span className="text-[#D9B565]">•</span>
+        <a href="#" className="text-xs text-[#8A8172] hover:text-[#C69A3E] transition-colors">{t.footerPrivacy}</a>
+        <span className="text-[#D9B565]">•</span>
+        <a href="#" className="text-xs text-[#8A8172] hover:text-[#C69A3E] transition-colors">{t.footerHelp}</a>
       </div>
     </div>
   );

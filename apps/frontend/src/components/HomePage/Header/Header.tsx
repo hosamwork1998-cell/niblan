@@ -78,9 +78,8 @@ export default function Header({ locale }: HeaderProps) {
       <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
         {/* Logo — renders at the visual "start" (right in RTL) */}
         <Link href={`/${locale}`} className="flex items-center gap-2 shrink-0">
-          <div className="w-10 h-10 rounded-xl bg-[#15130D] flex items-center justify-center text-[#D9B565] text-lg">
-            ⌂
-          </div>
+          {/* ⚠ placeholder path — put the real logo file at apps/frontend/public/images/logo.svg (or change the extension below to match) */}
+          <img src="/images/logo.svg" alt="NIBLAN" className="h-10 w-auto object-contain" />
           <div className="leading-tight hidden sm:block">
             <div className="font-bold text-base text-[#15130D] tracking-wide">NIBLAN</div>
             <div className="text-[11px] text-[#8A8172]">{isArabic ? 'مدينتك للمعرفة' : 'Your city of knowledge'}</div>

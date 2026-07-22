@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import RegisterForm from '../../../../components/auth/RegisterForm';
+import AuthShell from '../../../../components/auth/AuthShell';
 import { register } from '../../../../services/auth.service';
 
 export default function Page() {
@@ -25,7 +26,7 @@ export default function Page() {
         agreeTerms: data.agreeTerms,
       });
       localStorage.setItem('niblan_token', result.token);
-      router.push(`/${locale}/dashboard`);
+      router.push(`/${locale}`);
     } catch (error) {
       setAuthError(error instanceof Error ? error.message : 'حدث خطأ أثناء إنشاء الحساب');
     } finally {
@@ -34,13 +35,14 @@ export default function Page() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 p-8 flex items-center justify-center">
+    <AuthShell locale={locale}>
       <RegisterForm
         onSubmit={handleSubmit}
         onLogin={() => router.push(`/${locale}/auth/login`)}
         isLoading={isLoading}
         errorMessage={authError}
+        locale={locale}
       />
-    </main>
+    </AuthShell>
   );
 }

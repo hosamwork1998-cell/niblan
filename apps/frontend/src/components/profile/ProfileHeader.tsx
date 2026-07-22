@@ -1,21 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { getCurrentUser, type UserProfile } from '../../../services/auth.service';
-import { uploadAvatar, uploadCover, updateProfile, type ProfileUpdatePayload } from '../../../services/users.service';
-import { getMyCreations, createPost, type Creation } from '../../../services/content.service';
+import { getCurrentUser, type UserProfile } from '../../services/auth.service';
+import { uploadAvatar, uploadCover, updateProfile, type ProfileUpdatePayload } from '../../services/users.service';
+import PostForm from '../posts/PostForm';
+import PostList from '../posts/PostList';
+import { getMyPosts, type Post } from '../../services/posts.service';
 
 // ==================== TYPES ====================
 type ProfileTab = 'posts' | 'books' | 'articles' | 'audio' | 'podcast' | 'edits';
 
-interface PostItem {
-  id: string;
-  title: string;
-  excerpt: string;
-  likes: number;
-  comments: number;
-  date: string;
-  image?: string;
-  pinned?: boolean;
-}
+// NOTE: PostItem interface removed — منشورات now uses the real Post type
+// from services/posts.service.ts via PostForm/PostList components.
 
 interface WorkItem {
   id: number;
@@ -200,16 +194,10 @@ export default function ProfileHeader() {
     };
   }, []);
 
-  // ---- منشورات (real data from content_creation.creations) ----
-  const [posts, setPosts] = useState<PostItem[]>([]);
+  // ---- منشورات (real data from the posts module: posts.posts + media/quotes/likes/comments) ----
+  const [myPosts, setMyPosts] = useState<Post[]>([]);
   const [postsLoading, setPostsLoading] = useState(true);
   const [postsError, setPostsError] = useState<string | null>(null);
-
-  const formatRelativeDate = (iso: string) => {
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return '';
-    return new Intl.DateTimeFormat('ar', { year: 'numeric', month: 'long', day: 'numeric' }).format(d);
-  };
 
   useEffect(() => {
     const token = localStorage.getItem('niblan_token');
@@ -220,22 +208,12 @@ export default function ProfileHeader() {
 
     let cancelled = false;
     setPostsLoading(true);
-    getMyCreations(token)
-      .then((creations: Creation[]) => {
-        if (cancelled) return;
-        setPosts(
-          creations.map((c) => ({
-            id: c.id,
-            title: c.title,
-            excerpt: c.description ?? '',
-            // No likes/comments/reactions system wired up yet — showing
-            // 0 (real, if unbuilt) rather than a fabricated number.
-            likes: 0,
-            comments: 0,
-            date: formatRelativeDate(c.published_at ?? c.created_at),
-          }))
-        );
-        setPostsError(null);
+    getMyPosts(token)
+      .then((data) => {
+        if (!cancelled) {
+          setMyPosts(data);
+          setPostsError(null);
+        }
       })
       .catch((err) => {
         if (!cancelled) setPostsError(err instanceof Error ? err.message : 'تعذر تحميل المنشورات');
@@ -249,42 +227,9 @@ export default function ProfileHeader() {
     };
   }, []);
 
-  // ---- إنشاء منشور جديد ----
-  const [newPostTitle, setNewPostTitle] = useState('');
-  const [newPostBody, setNewPostBody] = useState('');
-  const [postSubmitting, setPostSubmitting] = useState(false);
-  const [postSubmitError, setPostSubmitError] = useState<string | null>(null);
-
-  const handleCreatePost = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newPostTitle.trim()) return;
-
-    const token = localStorage.getItem('niblan_token');
-    if (!token) return;
-
-    setPostSubmitting(true);
-    setPostSubmitError(null);
-    try {
-      const created = await createPost(token, newPostTitle.trim(), newPostBody.trim() || undefined);
-      setPosts((prev) => [
-        {
-          id: created.id,
-          title: created.title,
-          excerpt: created.description ?? '',
-          likes: 0,
-          comments: 0,
-          date: formatRelativeDate(created.published_at ?? created.created_at),
-        },
-        ...prev,
-      ]);
-      setNewPostTitle('');
-      setNewPostBody('');
-    } catch (err) {
-      setPostSubmitError(err instanceof Error ? err.message : 'فشل نشر المنشور');
-    } finally {
-      setPostSubmitting(false);
-    }
-  };
+  const handlePostCreated = (post: Post) => setMyPosts((prev) => [post, ...prev]);
+  const handlePostUpdated = (updated: Post) => setMyPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+  const handlePostDeleted = (id: string) => setMyPosts((prev) => prev.filter((p) => p.id !== id));
 
   const handleAvatarClick = () => fileInputRef.current?.click();
 
@@ -411,14 +356,14 @@ export default function ProfileHeader() {
     }
   };
 
-  const getActiveData = (): { type: 'posts' | 'works'; items: (PostItem | WorkItem)[] } => {
+  const getActiveData = (): { type: 'works'; items: WorkItem[] } => {
     switch (activeTab) {
-      case 'posts': return { type: 'posts', items: posts };
       case 'books': return { type: 'works', items: books };
       case 'articles': return { type: 'works', items: articles };
       case 'audio': return { type: 'works', items: audioItems };
       case 'podcast': return { type: 'works', items: podcastItems };
       case 'edits': return { type: 'works', items: editItems };
+      default: return { type: 'works', items: [] };
     }
   };
 
@@ -650,101 +595,17 @@ export default function ProfileHeader() {
           <div className="py-8">
 
             {/* ===== POSTS TAB ===== */}
-            {activeData.type === 'posts' && (
-              <form onSubmit={handleCreatePost} className="mb-6 bg-white/[0.03] border border-white/[0.06] rounded-2xl p-5">
-                {postSubmitError && (
-                  <div className="mb-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-100">
-                    {postSubmitError}
-                  </div>
-                )}
-                <input
-                  type="text"
-                  placeholder="عنوان المنشور"
-                  value={newPostTitle}
-                  onChange={(e) => setNewPostTitle(e.target.value)}
-                  maxLength={300}
-                  className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 outline-none focus:border-[#f43f5e]/50 transition-colors mb-3"
-                />
-                <textarea
-                  placeholder="اكتب حاجة... (اختياري)"
-                  value={newPostBody}
-                  onChange={(e) => setNewPostBody(e.target.value)}
-                  rows={3}
-                  className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 outline-none focus:border-[#f43f5e]/50 transition-colors resize-none mb-3"
-                />
-                <div className="flex justify-end">
-                  <button
-                    type="submit"
-                    disabled={postSubmitting || !newPostTitle.trim()}
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#f43f5e] to-[#e11d48] text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                  >
-                    {postSubmitting ? 'جاري النشر...' : 'نشر'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {activeData.type === 'posts' && postsLoading && (
-              <div className="flex items-center justify-center py-16">
-                <div className="relative w-6 h-6">
-                  <div className="absolute inset-0 rounded-full border-2 border-white/[0.08]" />
-                  <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[#f43f5e] animate-spin" />
-                </div>
-              </div>
-            )}
-
-            {activeData.type === 'posts' && !postsLoading && postsError && (
-              <p className="text-center text-sm text-red-400 py-16">{postsError}</p>
-            )}
-
-            {activeData.type === 'posts' && !postsLoading && !postsError && (activeData.items as PostItem[]).length === 0 && (
-              <p className="text-center text-sm text-slate-500 py-16">لا يوجد منشورات بعد</p>
-            )}
-
-            {activeData.type === 'posts' && !postsLoading && !postsError && (activeData.items as PostItem[]).length > 0 && (
+            {activeTab === 'posts' && (
               <div className="space-y-5">
-                {(activeData.items as PostItem[]).map((post) => (
-                  <article key={post.id} className="group bg-white/[0.03] border border-white/[0.06] rounded-2xl p-5 sm:p-6 hover:bg-white/[0.05] hover:border-white/[0.1] transition-all duration-300">
-                    <div className="flex items-start gap-4">
-                      {post.image && (
-                        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-3xl flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
-                          {post.image}
-                        </div>
-                      )}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-2">
-                          {post.pinned && (
-                            <span className="flex items-center gap-1 text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md">
-                              <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.828 3.003a.75.75 0 01.272.927l-4.5 10.5a.75.75 0 01-1.398-.559l4.5-10.5a.75.75 0 01.927-.272zM10.75 6.75a.75.75 0 000 1.5h4.5a.75.75 0 000-1.5h-4.5z" /><path fillRule="evenodd" d="M14.637 2.403a2.25 2.25 0 013.06 3.06l-9 9a2.25 2.25 0 01-1.06.54l-2.79.653a.75.75 0 01-.9-.9l.653-2.79a2.25 2.25 0 01.54-1.06l9-9zm2.349 1.011a.75.75 0 00-1.06 0l-9 9a.75.75 0 00-.198.328l-.447 1.916 1.916-.447a.75.75 0 00.328-.198l9-9a.75.75 0 000-1.06z" clipRule="evenodd" /></svg>
-                              مثبّت
-                            </span>
-                          )}
-                          <span className="text-[11px] text-slate-600">{post.date}</span>
-                        </div>
-                        <h3 className="text-base sm:text-lg font-semibold group-hover:text-[#f43f5e] transition-colors duration-200 mb-2">{post.title}</h3>
-                        <p className="text-sm text-slate-400 leading-relaxed line-clamp-2">{post.excerpt}</p>
-                        <div className="flex items-center gap-5 mt-4">
-                          <button className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-[#f43f5e] transition-colors group/like">
-                            <svg className="w-4 h-4 group-hover/like:scale-110 transition-transform" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>
-                            <span>{post.likes}</span>
-                          </button>
-                          <button className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-blue-400 transition-colors">
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 01-.923 1.785A5.969 5.969 0 006 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337z" /></svg>
-                            <span>{post.comments}</span>
-                          </button>
-                          <button className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-emerald-400 transition-colors">
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" /></svg>
-                            <span>مشاركة</span>
-                          </button>
-                          <button className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-amber-400 transition-colors mr-auto">
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" /></svg>
-                            <span>حفظ</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                ))}
+                <PostForm onCreated={handlePostCreated} />
+                <PostList
+                  posts={myPosts}
+                  loading={postsLoading}
+                  error={postsError}
+                  currentAccountId={user.id}
+                  onUpdated={handlePostUpdated}
+                  onDeleted={handlePostDeleted}
+                />
               </div>
             )}
 

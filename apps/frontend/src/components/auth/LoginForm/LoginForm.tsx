@@ -10,9 +10,56 @@ interface LoginFormProps {
   onRegister?: () => void;
   isLoading?: boolean;
   errorMessage?: string | null;
+  /** 'ar' for Arabic copy, anything else for English. */
+  locale?: string;
 }
 
-export default function LoginForm({ onSubmit, onSuccess, onForgotPassword, onRegister, isLoading: externalLoading, errorMessage }: LoginFormProps) {
+export default function LoginForm({
+  onSubmit,
+  onSuccess,
+  onForgotPassword,
+  onRegister,
+  isLoading: externalLoading,
+  errorMessage,
+  locale = 'ar',
+}: LoginFormProps) {
+  const isArabic = locale === 'ar';
+  const t = isArabic
+    ? {
+        title: 'تسجيل الدخول',
+        subtitle: 'أدخل بياناتك للوصول إلى حسابك',
+        orEmail: 'أو استخدم البريد الإلكتروني',
+        email: 'البريد الإلكتروني',
+        password: 'كلمة المرور',
+        remember: 'تذكرني',
+        forgot: 'نسيت كلمة المرور؟',
+        submitting: 'جاري تسجيل الدخول...',
+        submit: 'تسجيل الدخول',
+        noAccount: 'ليس لديك حساب؟',
+        createAccount: 'أنشئ حساب جديد',
+        terms: 'الشروط والأحكام',
+        privacy: 'سياسة الخصوصية',
+        help: 'المساعدة',
+        failed: 'فشل تسجيل الدخول',
+      }
+    : {
+        title: 'Sign in',
+        subtitle: 'Enter your details to access your account',
+        orEmail: 'or use your email',
+        email: 'Email',
+        password: 'Password',
+        remember: 'Remember me',
+        forgot: 'Forgot password?',
+        submitting: 'Signing in...',
+        submit: 'Sign in',
+        noAccount: "Don't have an account?",
+        createAccount: 'Create one',
+        terms: 'Terms',
+        privacy: 'Privacy',
+        help: 'Help',
+        failed: 'Sign in failed',
+      };
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -35,60 +82,58 @@ export default function LoginForm({ onSubmit, onSuccess, onForgotPassword, onReg
       saveToken(result.token);
       onSuccess?.();
     } catch (err) {
-      setInternalError(err instanceof Error ? err.message : 'فشل تسجيل الدخول');
+      setInternalError(err instanceof Error ? err.message : t.failed);
     } finally {
       setInternalLoading(false);
     }
   };
 
-  return (
-    <div className="w-full max-w-md">
-      {/* Mobile Logo */}
-      <div className="flex items-center gap-3 mb-10 lg:hidden">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#f43f5e] to-[#e11d48] flex items-center justify-center shadow-lg shadow-[#f43f5e]/20">
-          <span className="text-white font-bold text-lg">N</span>
-        </div>
-        <span className="text-xl font-semibold tracking-tight">NIBLAN</span>
-      </div>
+  const fieldBase =
+    'w-full bg-white border rounded-xl py-4 px-4 text-sm text-[#211B12] placeholder-transparent outline-none transition-all duration-300';
+  const fieldFocused = 'border-[#C69A3E] shadow-[0_0_0_3px_rgba(198,154,62,0.15)] bg-white';
+  const fieldIdle = 'border-[#E8DFCB] hover:border-[#D9B565]';
 
-      <div className="mb-8">
-        <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">تسجيل الدخول</h2>
-        <p className="text-slate-400 mt-2 text-sm sm:text-base">أدخل بياناتك للوصول إلى حسابك</p>
+  return (
+    <div className="w-full">
+      <div className="mb-7">
+        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#15130D]">{t.title}</h2>
+        <p className="text-[#8A8172] mt-2 text-sm sm:text-base">{t.subtitle}</p>
       </div>
 
       {/* Social Login */}
-      <div className="grid grid-cols-2 gap-3 mb-8">
-        <OAuthButton provider="google" />
-        <OAuthButton provider="github" />
+      <div className="grid grid-cols-2 gap-3 mb-6">
+        <OAuthButton provider="google" locale={locale} />
+        <OAuthButton provider="github" locale={locale} />
       </div>
 
       {/* Divider */}
-      <div className="relative mb-8">
+      <div className="relative mb-6">
         <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-white/[0.08]" />
+          <div className="w-full border-t border-[#E8DFCB]" />
         </div>
         <div className="relative flex justify-center">
-          <span className="bg-[#0f172a] px-4 text-xs text-slate-500 tracking-wide uppercase">أو استخدم البريد الإلكتروني</span>
+          <span className="bg-white px-4 text-xs text-[#B3AB98] tracking-wide uppercase">{t.orEmail}</span>
         </div>
       </div>
 
-      {/* Form */}
+      {/* Error */}
       {displayError ? (
-        <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-100">
+        <div className="rounded-2xl border border-[#C0392B]/30 bg-[#C0392B]/10 p-4 text-sm text-[#C0392B] mb-5" role="alert">
           {displayError}
         </div>
       ) : null}
+
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Email */}
         <div className="relative">
           <label
-            className={`absolute right-4 transition-all duration-300 pointer-events-none z-10 ${
+            className={`absolute left-4 transition-all duration-300 pointer-events-none z-10 ${
               focusedField === 'email' || email
-                ? 'top-2 text-[10px] text-[#f43f5e] font-semibold tracking-wider uppercase'
-                : 'top-1/2 -translate-y-1/2 text-sm text-slate-500'
+                ? 'top-2 text-[10px] text-[#C69A3E] font-bold tracking-wider uppercase bg-white px-1'
+                : 'top-1/2 -translate-y-1/2 text-sm text-[#8A8172]'
             }`}
           >
-            البريد الإلكتروني
+            {t.email}
           </label>
           <input
             type="email"
@@ -96,11 +141,7 @@ export default function LoginForm({ onSubmit, onSuccess, onForgotPassword, onReg
             onChange={(e) => setEmail(e.target.value)}
             onFocus={() => setFocusedField('email')}
             onBlur={() => setFocusedField(null)}
-            className={`w-full bg-white/[0.04] border rounded-xl py-4 px-4 text-sm text-white placeholder-transparent outline-none transition-all duration-300 ${
-              focusedField === 'email'
-                ? 'border-[#f43f5e]/50 shadow-[0_0_0_3px_rgba(244,63,94,0.1)] bg-white/[0.06]'
-                : 'border-white/[0.08] hover:border-white/[0.15]'
-            }`}
+            className={`${fieldBase} ${focusedField === 'email' ? fieldFocused : fieldIdle}`}
             dir="ltr"
           />
         </div>
@@ -108,13 +149,13 @@ export default function LoginForm({ onSubmit, onSuccess, onForgotPassword, onReg
         {/* Password */}
         <div className="relative">
           <label
-            className={`absolute right-4 transition-all duration-300 pointer-events-none z-10 ${
+            className={`absolute left-4 transition-all duration-300 pointer-events-none z-10 ${
               focusedField === 'password' || password
-                ? 'top-2 text-[10px] text-[#f43f5e] font-semibold tracking-wider uppercase'
-                : 'top-1/2 -translate-y-1/2 text-sm text-slate-500'
+                ? 'top-2 text-[10px] text-[#C69A3E] font-bold tracking-wider uppercase bg-white px-1'
+                : 'top-1/2 -translate-y-1/2 text-sm text-[#8A8172]'
             }`}
           >
-            كلمة المرور
+            {t.password}
           </label>
           <input
             type={showPassword ? 'text' : 'password'}
@@ -122,17 +163,14 @@ export default function LoginForm({ onSubmit, onSuccess, onForgotPassword, onReg
             onChange={(e) => setPassword(e.target.value)}
             onFocus={() => setFocusedField('password')}
             onBlur={() => setFocusedField(null)}
-            className={`w-full bg-white/[0.04] border rounded-xl py-4 px-12 text-sm text-white placeholder-transparent outline-none transition-all duration-300 ${
-              focusedField === 'password'
-                ? 'border-[#f43f5e]/50 shadow-[0_0_0_3px_rgba(244,63,94,0.1)] bg-white/[0.06]'
-                : 'border-white/[0.08] hover:border-white/[0.15]'
-            }`}
+            className={`${fieldBase} pr-12 pl-4 ${focusedField === 'password' ? fieldFocused : fieldIdle}`}
             dir="ltr"
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-[#B3AB98] hover:text-[#C69A3E] transition-colors"
+            aria-label={isArabic ? 'إظهار كلمة المرور' : 'Show password'}
           >
             {showPassword ? (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
@@ -152,16 +190,16 @@ export default function LoginForm({ onSubmit, onSuccess, onForgotPassword, onReg
           <label className="group flex items-center gap-2.5 cursor-pointer">
             <div className="relative">
               <input type="checkbox" className="peer sr-only" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-              <div className="w-5 h-5 rounded-md border border-white/[0.15] bg-white/[0.04] peer-checked:bg-[#f43f5e] peer-checked:border-[#f43f5e] transition-all duration-300" />
+              <div className="w-5 h-5 rounded-md border border-[#E8DFCB] bg-white peer-checked:bg-[#C69A3E] peer-checked:border-[#C69A3E] transition-all duration-300" />
               <svg className="w-3 h-3 text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 peer-checked:opacity-100 transition-opacity pointer-events-none" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
               </svg>
             </div>
-            <span className="text-sm text-slate-400 group-hover:text-slate-300 transition-colors">تذكرني</span>
+            <span className="text-sm text-[#4A4436] group-hover:text-[#211B12] transition-colors">{t.remember}</span>
           </label>
 
-          <button type="button" onClick={onForgotPassword} className="text-sm text-[#f43f5e] hover:text-[#fb7185] transition-colors font-medium">
-            نسيت كلمة المرور؟
+          <button type="button" onClick={onForgotPassword} className="text-sm text-[#C69A3E] hover:text-[#B78D34] transition-colors font-semibold">
+            {t.forgot}
           </button>
         </div>
 
@@ -169,9 +207,8 @@ export default function LoginForm({ onSubmit, onSuccess, onForgotPassword, onReg
         <button
           type="submit"
           disabled={isLoading}
-          className="group relative w-full py-4 rounded-xl bg-gradient-to-r from-[#f43f5e] to-[#e11d48] text-white font-semibold text-sm overflow-hidden transition-all duration-300 hover:shadow-[0_10px_40px_-10px_rgba(244,63,94,0.4)] hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100"
+          className="group relative w-full py-4 rounded-xl bg-[#C69A3E] hover:bg-[#B78D34] text-[#15130D] font-bold text-sm overflow-hidden transition-all duration-300 hover:shadow-[0_10px_30px_-10px_rgba(198,154,62,0.5)] hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
         >
-          <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
           <span className="relative flex items-center justify-center gap-2">
             {isLoading ? (
               <>
@@ -179,13 +216,13 @@ export default function LoginForm({ onSubmit, onSuccess, onForgotPassword, onReg
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                 </svg>
-                <span>جاري تسجيل الدخول...</span>
+                <span>{t.submitting}</span>
               </>
             ) : (
               <>
-                <span>تسجيل الدخول</span>
-                <svg className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3" />
+                <span>{t.submit}</span>
+                <svg className={`w-4 h-4 transition-transform duration-300 ${isArabic ? 'rotate-180 group-hover:-translate-x-1' : 'group-hover:translate-x-1'}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                 </svg>
               </>
             )}
@@ -194,20 +231,20 @@ export default function LoginForm({ onSubmit, onSuccess, onForgotPassword, onReg
       </form>
 
       {/* Register Link */}
-      <p className="text-center text-sm text-slate-500 mt-8">
-        ليس لديك حساب؟{' '}
-        <button type="button" onClick={onRegister} className="text-white font-medium hover:text-[#f43f5e] transition-colors">
-          أنشئ حساب جديد
+      <p className="text-center text-sm text-[#8A8172] mt-8">
+        {t.noAccount}{' '}
+        <button type="button" onClick={onRegister} className="text-[#15130D] font-bold hover:text-[#C69A3E] transition-colors">
+          {t.createAccount}
         </button>
       </p>
 
       {/* Footer */}
-      <div className="mt-12 pt-6 border-t border-white/[0.06] flex items-center justify-center gap-4">
-        <a href="#" className="text-xs text-slate-600 hover:text-slate-400 transition-colors">الشروط والأحكام</a>
-        <span className="text-slate-700">•</span>
-        <a href="#" className="text-xs text-slate-600 hover:text-slate-400 transition-colors">سياسة الخصوصية</a>
-        <span className="text-slate-700">•</span>
-        <a href="#" className="text-xs text-slate-600 hover:text-slate-400 transition-colors">المساعدة</a>
+      <div className="mt-10 pt-6 border-t border-[#E8DFCB] flex items-center justify-center gap-4">
+        <a href="#" className="text-xs text-[#8A8172] hover:text-[#C69A3E] transition-colors">{t.terms}</a>
+        <span className="text-[#D9B565]">•</span>
+        <a href="#" className="text-xs text-[#8A8172] hover:text-[#C69A3E] transition-colors">{t.privacy}</a>
+        <span className="text-[#D9B565]">•</span>
+        <a href="#" className="text-xs text-[#8A8172] hover:text-[#C69A3E] transition-colors">{t.help}</a>
       </div>
     </div>
   );

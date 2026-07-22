@@ -2,6 +2,7 @@
 import React from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import ResetPassword from '../../../../components/auth/ResetPassword';
+import AuthShell from '../../../../components/auth/AuthShell';
 
 export default function Page() {
   const router = useRouter();
@@ -9,8 +10,8 @@ export default function Page() {
   const locale = params?.locale ?? 'en';
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 p-8 flex items-center justify-center">
-      <ResetPassword onBack={() => router.push(`/${locale}/auth/login`)} />
-    </main>
+    <AuthShell locale={locale}>
+      <ResetPassword onBack={() => router.push(`/${locale}/auth/login`)} locale={locale} />
+    </AuthShell>
   );
 }

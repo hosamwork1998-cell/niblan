@@ -1,10 +1,17 @@
+"use client";
 import React from 'react';
-import VerifyEmail from '../../../../components/auth/VerifyEmail/VerifyEmail';
+import { useRouter, useParams } from 'next/navigation';
+import VerifyEmail from '../../../../components/auth/VerifyEmail';
+import AuthShell from '../../../../components/auth/AuthShell';
 
 export default function Page() {
+  const router = useRouter();
+  const params = useParams() as { locale?: string } | undefined;
+  const locale = params?.locale ?? 'en';
+
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 p-8 flex items-center justify-center">
-      <VerifyEmail />
-    </main>
+    <AuthShell locale={locale}>
+      <VerifyEmail onBack={() => router.push(`/${locale}/auth/login`)} locale={locale} />
+    </AuthShell>
   );
 }

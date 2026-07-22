@@ -1,6 +1,11 @@
 package domain
 
-// post_like.go generated to replace placeholder content and provide a minimal module stub.
-// This file is intentionally simple to preserve package structure and compile cleanly.
+import "time"
 
-type PostLikeStub struct{}
+// Like mirrors posts.post_likes — a simple (post_id, account_id) fact,
+// no separate id column (composite primary key on the table).
+type Like struct {
+	PostID    string
+	AccountID string
+	CreatedAt time.Time
+}

@@ -1,6 +1,6 @@
 package dto
 
-// comment_request.go generated to replace placeholder content and provide a minimal module stub.
-// This file is intentionally simple to preserve package structure and compile cleanly.
-
-type CommentRequestStub struct{}
+type CreateCommentRequest struct {
+	Body            string  `json:"body" binding:"required,max=2000"`
+	ParentCommentID *string `json:"parent_comment_id,omitempty"`
+}

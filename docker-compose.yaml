@@ -45,6 +45,10 @@ services:
       AI_SERVICE_URL: http://ai-service:8000
       PORT: 8080
       JWT_SECRET: devsecret
+      UPLOADS_DIR: /root/uploads
+      FILES_CDN_BASE_URL: http://localhost:8080/files
+    volumes:
+      - backend_uploads:/root/uploads
     depends_on:
       postgres:
         condition: service_healthy
@@ -107,3 +111,4 @@ services:
 
 volumes:
   postgres_data:
+  backend_uploads:

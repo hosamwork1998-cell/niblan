@@ -1,6 +1,17 @@
 package domain
 
-// post_comment.go generated to replace placeholder content and provide a minimal module stub.
-// This file is intentionally simple to preserve package structure and compile cleanly.
+import "time"
 
-type PostCommentStub struct{}
+// Comment mirrors posts.post_comments. ParentCommentID enables threaded
+// replies — nil means a top-level comment.
+type Comment struct {
+	ID              string
+	PostID          string
+	AccountID       string
+	ParentCommentID *string
+	Body            string
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
+
+	Author *Author
+}

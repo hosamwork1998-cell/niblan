@@ -1,4 +1,6 @@
 export * from './AuthGuard';
+export * from './AuthShell';
+export * from './LanguageSwitcher';
 export * from './LoginForm';
 export * from './MFAChallenge';
 export * from './OAuthButton';
